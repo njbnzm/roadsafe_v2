@@ -198,44 +198,13 @@ Look for **Verified archive** and matching .dump and .sha256 files. File names u
 
 ## 9. Prepare the Hub on Windows
 
-Use the same ws2-kit folder that contains your existing host-api. Keep its .env, requirements, launcher, virtual environment and the rest of the kit. No generator or additional Python module is needed.
+**On the teammate’s Hub laptop, replace only two files.** File Explorer is enough. You can skip Git, PowerShell and the full repository download.
 
-1. Download or pull roadsafe_v2 on the Hub laptop. The two complete replacements are [main.py](ws2-kit/host-api/main.py) and [queries.py](ws2-kit/host-api/queries.py).
-2. Stop the Hub. Open PowerShell in **the team's original ws2-kit**. Paste the following block and enter the path to the downloaded roadsafe_v2 folder when asked. It backs up the current pair and checks the installed files against the reviewed ZIP. If someone edited them since the ZIP, merge their edits before overwriting.
-
-```powershell
-$repo = Read-Host 'Full path to roadsafe_v2'
-$source = Join-Path $repo 'ws2-kit/host-api'
-$files = 'main.py','queries.py'
-$backup = Join-Path $PWD ('host-api-backup-' + (Get-Date -Format yyyyMMdd-HHmmss))
-New-Item -ItemType Directory -Path $backup -ErrorAction Stop
-foreach ($file in $files) {
-    Copy-Item "host-api/$file" $backup -ErrorAction Stop
-    if (!(Test-Path "$source/$file")) { throw "Missing $source/$file" }
-}
-$expected = @{
-    'main.py' = '845f7395828b7df96dffa3bb271a4f189c35be3b9a7a837cd5b97894ca2af23e'
-    'queries.py' = 'f2069cf24faf1fb5453a293f99d1eedb8a6348a8004920dfac765d74cac5aaf2'
-}
-foreach ($file in $files) {
-    $text = [IO.File]::ReadAllText((Resolve-Path "host-api/$file").Path).Replace("`r`n","`n")
-    $hash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($text))
-    $digest = [BitConverter]::ToString($hash).Replace('-','')
-    if ($digest -ne $expected[$file]) { throw "Review $file before overwriting" }
-}
-```
-
-3. Only if both checks passed, run this second block in the same window. If either copy fails, restore both from $backup before restarting.
-
-```powershell
-foreach ($file in $files) {
-    Copy-Item "$source/$file" "host-api/$file" -Force -ErrorAction Stop
-    if ((Get-FileHash "$source/$file").Hash -ne (Get-FileHash "host-api/$file").Hash) { throw "Check $file" }
-}
-Select-String -Path host-api/queries.py -Pattern 'CALL public.sp_'
-```
-
-Expect eight CALL statements. Keep the Hub stopped until step 11. Keep the existing Python environment and private host-api/.env. Check PG_TYPE=postgresql, PG_HOST points to the intended VM, PG_PORT=5432, PG_NAME=roadsafe_enforcement and PG_USER=roadsafe_najib. Leave pg2 and mssql alone. Do not start accepting requests yet.
+1. Open [main.py](ws2-kit/host-api/main.py) and [queries.py](ws2-kit/host-api/queries.py). Click **Download raw file** for each. Save both in Downloads with the exact filenames shown above.
+2. Check whether anyone edited the Hub files since the original WS2 ZIP. If unsure, compare the laptop copies with the original ZIP first. Merge any newer team edits into the downloads before replacing files.
+3. Coordinate with the website maintainer. Once the Laravel update is ready, stop the Hub and back up the existing pair from `ws2-kit/host-api` to a separate private folder.
+4. Copy both downloaded files into the existing `ws2-kit/host-api` folder. Choose **Replace the files in the destination**. Keep `.env`, `requirements.txt` and everything else in place. Check that neither filename ends in `.txt` or contains `(1)`.
+5. Restart the Hub with the usual launcher in [Step 11](#11-switch-both-services-together) when Laravel is ready to send `actor_id`. Keep enforcement writes paused until the two updates have been tested together.
 
 ## 10. Merge the Laravel files
 
