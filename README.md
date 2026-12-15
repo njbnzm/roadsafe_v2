@@ -1,4 +1,6 @@
 # RoadSafe Melaka • Traffic Enforcement
+**Website update** · [Laravel installation steps](docs/APPLICATION_CHANGES.md) · [Hub developer handoff](docs/HUB_API_REQUIREMENTS.md)
+
 Step-by-step guide for an existing PostgreSQL database on an Ubuntu VirtualBox VM. The automatic backup runs **once daily at 12:00 AM Malaysia time**. There is no weekly job. Keep the latest seven successful daily archives. Manual archives remain until you remove them.
 
 This repository adds database objects to the six existing enforcement tables. It contains no passwords, sample records, Hub backend or Laravel project. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for privileges, integration requirements and recovery limits.
@@ -19,7 +21,7 @@ cd "$HOME/roadsafe_v2/database/enforcement_pgsql"
 ls -1
 ```
 
-For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–09, two shell scripts, two systemd files and README.md.
+For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–11, two shell scripts, two systemd files and README.md.
 
 ## 2. Check the database before making changes
 Use a test VM clone first. Keep its network isolated from production. These instructions assume a local default PostgreSQL cluster with peer authentication, a standard public schema and a working sudo account.
@@ -124,6 +126,8 @@ sudo ls -lh /var/backups/roadsafe/enforcement/daily/
 ```
 
 Look for **Verified archive** and matching .dump and .sha256 files. File names use UTC. If the directory is missing before the first run, that is expected. If the service failed, check PostgreSQL status, free space and the journal before retrying. To stop future runs use `sudo systemctl disable --now roadsafe-enforcement.timer`.
+
+For the optional website integration, apply scripts 10 and 11 separately following [the application guide](docs/APPLICATION_CHANGES.md#4-enable-only-after-joint-testing). The extra status signature raises the procedure count to nine.
 
 ## 9. Coordinate with the Hub developer
 Existing application access remains unchanged. Keep the new roles unassigned until the Hub maps its eight pg actions to the matching procedures in 06_writes.sql. Verify officer identity, status transitions, ID generation, evidence paths and administrator recovery before changing login permissions. Avoid running competing ID generators. Review [the technical notes](database/enforcement_pgsql/README.md) before cutover.
