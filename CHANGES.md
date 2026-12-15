@@ -1,6 +1,6 @@
 # RoadSafe • Code review
 
-**[Teammate installation checklist](TEAMMATE.txt)** · [Hub](#hub) · [Laravel website](#laravel-website) · [PostgreSQL and backup scripts](#postgresql)
+**[Teammate installation checklist](TEAMMATE.md)** · [Hub](#hub) · [Laravel website](#laravel-website) · [PostgreSQL and backup scripts](#postgresql)
 
 **Which version do you have?** If you already have [1226f15](https://github.com/njbnzm/roadsafe_v2/tree/1226f15), this documentation update requires no code replacement. That commit and [aefe1e9](https://github.com/njbnzm/roadsafe_v2/compare/aefe1e9...1226f15) have identical application code.
 

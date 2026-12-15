@@ -1,6 +1,6 @@
 # RoadSafe Melaka • DB5 from start to finish
 
-**Hub and website teammate** — [Use this separate checklist](TEAMMATE.txt). Skip the Ubuntu steps.
+**Hub and website teammate** — [Use this separate checklist](TEAMMATE.md). Skip the Ubuntu steps.
 
 **Najib** — Follow the numbered steps below. [Review removed, added and changed lines](CHANGES.md).
 
