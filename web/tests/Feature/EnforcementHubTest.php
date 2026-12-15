@@ -9,6 +9,7 @@ use Tests\TestCase;
 
 class EnforcementHubTest extends TestCase
 {
+    // RoadSafe v2 — Verify both formats using fake HTTP and different actor and crew IDs.
     public function test_crew_action_separates_actor_and_target_in_both_modes(): void
     {
         config(['services.roadsafe_hub.url' => 'https://hub.test', 'services.roadsafe_hub.key' => 'fake']);

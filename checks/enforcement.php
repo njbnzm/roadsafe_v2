@@ -1,5 +1,6 @@
 <?php
 // Standalone smoke test. No Laravel bootstrap, real HTTP, files or database.
+// RoadSafe v2 — Optional. Run php checks/enforcement.php from the repository root. Never load these stubs in Laravel.
 namespace Illuminate\Http {
     class Request {
         public function __construct(public $officer) {}

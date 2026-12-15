@@ -154,6 +154,7 @@ class PatrolController extends Controller
                 ]);
             }
 
+            // RoadSafe v2 — Keep the planner and leader separate. The first crew member leads the patrol.
             $result = $hub->enforcementAction($request, 'plan_enforcement_activity', [
                 'activity_name' => $data['activity_type'].', '.$data['road'],
                 'activity_type' => $data['activity_type'],
@@ -265,6 +266,7 @@ class PatrolController extends Controller
         }
 
         try {
+            // RoadSafe v2 — Send the previous status and adjusted times so the Hub can reject stale updates.
             $result = $hub->enforcementAction($request, 'update_enforcement_activity_status', [
                 'status' => $data['status'],
                 'start_time' => $startTime->toDateTimeString(),
@@ -309,6 +311,7 @@ class PatrolController extends Controller
             ], 'crew');
         }
 
+        // RoadSafe v2 — officer_id is the new member. The signed-in officer performs the action.
         $result = $hub->enforcementAction($request, 'add_enforcement_crew', [
             'officer_id' => $data['traffic_police_id'],
             'role' => $data['role'],
@@ -336,6 +339,7 @@ class PatrolController extends Controller
 
     public function removeCrew(Request $request, string $activityId, string $officerId, HubApiService $hub): RedirectResponse {
     try {
+        // RoadSafe v2 — The request identifies who removed the member named by the route.
         $result = $hub->enforcementAction($request, 'remove_enforcement_crew', [
             'activity_id' => $activityId,
             'officer_id' => $officerId,

@@ -54,6 +54,7 @@ class DashboardController extends Controller
         });
 
         try {
+            // RoadSafe v2 — Blade reads object properties. An invalid Hub reply should show an error instead of zero patrols.
             $response = $hub->query('pg', 'dashboard_planned_patrols');
             if (! ($response['ok'] ?? true) || ! is_array($response['rows'] ?? null)) {
                 throw new \RuntimeException('Invalid patrol response.');

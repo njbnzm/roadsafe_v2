@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Audit;
 use App\Support\Databases;
 use App\Support\Identity;
+// RoadSafe v2 — Resolve the existing helper for person IDs in the separate case database.
 use App\Support\NextId;
 use App\Support\Offenders;
 use App\Support\People;
@@ -342,6 +343,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
             return $id;
         });
 
+        // RoadSafe v2 — Keep the case database person ID separate from the officer who records the offence.
         $response = $hub->enforcementAction($request, 'record_patrol_violation', [
             'violation_type_id' => $data['violation_type_id'],
             'identity_id' => $identityId,
@@ -395,6 +397,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
             ->value('full_name');
 
         try {
+            // RoadSafe v2 — Use the checked Hub action for case violations. The unused direct insert helper was removed.
             $result = $hub->enforcementAction($request, 'record_case_violation', [
                 'case_id' => $caseId,
                 'violation_type_id' => $data['violation_type_id'],
@@ -439,6 +442,7 @@ public function addEvidence(Request $request, string $violationId): RedirectResp
     try {
         $hub = app(\App\Services\HubApiService::class);
         $evidenceId = null;
+        // RoadSafe v2 — Only the legacy Hub reserves evidence IDs before upload.
         if (! $hub->procedureContract()) {
             $idResponse = $hub->query('pg', 'generate_violation_evidence_id');
             $evidenceId = $idResponse['rows'][0]['violation_evidence_id'] ?? null;
@@ -457,6 +461,7 @@ public function addEvidence(Request $request, string $violationId): RedirectResp
             throw new \RuntimeException('The evidence file could not be stored.');
         }
 
+        // RoadSafe v2 — The service omits the preallocated ID when PostgreSQL assigns it.
         $response = $hub->enforcementAction($request, 'record_violation_evidence', [
             'violation_evidence_id' => $evidenceId,
             'violation_id' => $violationId,
@@ -471,6 +476,7 @@ public function addEvidence(Request $request, string $violationId): RedirectResp
             throw new \RuntimeException('The hub did not confirm the evidence write.');
         }
 
+        // RoadSafe v2 — Show the actual ID returned by PostgreSQL. An uncertain reply must not erase the upload.
         if ($hub->procedureContract()) {
             $evidenceId = $response['returned'] ?? null;
             if (! is_string($evidenceId) || trim($evidenceId) === '') {
@@ -564,6 +570,7 @@ public function addOutcome(Request $request, string $violationId): RedirectRespo
     try {
         $hub = app(\App\Services\HubApiService::class);
 
+        // RoadSafe v2 — Bind the audit actor to the logged-in officer for outcomes too.
         $response = $hub->enforcementAction($request, 'record_enforcement_outcome', [
             'outcome_type' => $data['outcome_type'],
             'outcome_status' => self::OUTCOME_STATUS_STORED,

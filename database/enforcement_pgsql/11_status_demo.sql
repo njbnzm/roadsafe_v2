@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+-- RoadSafe v2 — Simulate two competing updates and roll back the synthetic patrol after checking the times.
 BEGIN;
 SET LOCAL ROLE rs_enf_app;
 DO $$

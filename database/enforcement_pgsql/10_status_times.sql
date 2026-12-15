@@ -7,6 +7,7 @@ DO $$ BEGIN
 END $$;
 GRANT UPDATE(start_time,end_time) ON public.enforcement_activity TO rs_enf_owner;
 SET LOCAL ROLE rs_enf_owner;
+-- RoadSafe v2 — Check the expected status and update both times in one write. Keep the original signature.
 CREATE PROCEDURE enf.update_enforcement_activity_status(
  officer text, patrol text, new_status text, expected_status text,
  starts timestamp, ends timestamp

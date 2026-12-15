@@ -1,4 +1,6 @@
 # RoadSafe Melaka • Traffic Enforcement
+[What changed since the first upload?](docs/WHAT_CHANGED.md) · [Optional checks](checks/README.md)
+
 **Website update** · [Laravel installation steps](docs/APPLICATION_CHANGES.md) · [Hub developer handoff](docs/HUB_API_REQUIREMENTS.md)
 
 Step-by-step guide for an existing PostgreSQL database on an Ubuntu VirtualBox VM. The automatic backup runs **once daily at 12:00 AM Malaysia time**. There is no weekly job. Keep the latest seven successful daily archives. Manual archives remain until you remove them.

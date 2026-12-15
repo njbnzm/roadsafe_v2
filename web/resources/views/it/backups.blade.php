@@ -38,6 +38,7 @@
                 <p class="mt-3 w-full rounded-md border border-rs-line bg-rs-canvas px-3 py-2 text-sm text-rs-muted">No backups yet. Run a backup first.</p>
             @else
                 <p class="mt-3 w-full rounded-md border border-[#f5d77a] bg-rs-amber-100 px-3 py-2 text-left text-sm text-rs-amber-ink">
+                    {{-- RoadSafe v2 — Warn IT before confirmation that PostgreSQL recovery is separate. --}}
                     <strong>Replaces eligible records</strong> with the copy you choose. The audit trail is kept. Traffic Enforcement requires separate recovery on the Ubuntu VM.</p>
                 <form method="POST" action="{{ route('it.backups.restore') }}" id="restore-form" class="mt-4 grid w-full gap-3 text-left" data-submitting="Restoring...">
                     @csrf

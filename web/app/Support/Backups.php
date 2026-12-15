@@ -156,6 +156,7 @@ class Backups
                 continue;
             }
             // A JSON snapshot cannot recover the audit table, routines or ID sequence.
+            // RoadSafe v2 — Skip this section before opening a write connection. Other databases still restore.
             if ($connection === 'enforcement') {
                 $failed[] = 'Traffic Enforcement (use the VM recovery script)';
                 continue;
