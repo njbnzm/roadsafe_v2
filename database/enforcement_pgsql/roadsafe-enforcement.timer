@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily RoadSafe backup at 00:00 Malaysia time
+[Timer]
+OnCalendar=*-*-* 00:00:00 Asia/Kuala_Lumpur
+Persistent=false
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
