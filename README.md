@@ -1,4 +1,6 @@
 # RoadSafe Melaka • Traffic Enforcement
+[Hub integration • start here for DB5 API writes](hub/README.md)
+
 [How the audit trail works and how to check existing triggers](docs/AUDIT_TRAIL.md)
 
 [What changed since the first upload?](docs/WHAT_CHANGED.md) · [Optional checks](checks/README.md)

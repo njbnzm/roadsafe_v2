@@ -1,4 +1,6 @@
 # Installing the Laravel changes
+See [the tested Hub adapter](../hub/README.md) and apply script 12 before enabling the new request format.
+
 
 Use the computer running the existing Laravel site. The Ubuntu database VM only needs the database package. This web directory contains replacement files for the shared Drive version, not a complete application. It excludes credentials, uploaded media, user records, sessions and database backups.
 

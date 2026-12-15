@@ -9,7 +9,7 @@ BEGIN
  BEGIN
   CALL public.sp_remove_enforcement_crew('DEMO_A',a,'DEMO_A');
   RAISE EXCEPTION 'Unprotected leader' USING ERRCODE='23514';
- EXCEPTION WHEN raise_exception THEN RAISE NOTICE 'Leader protected';
+ EXCEPTION WHEN raise_exception OR SQLSTATE 'RS003' THEN RAISE NOTICE 'Leader protected';
  END;
  CALL public.sp_update_enforcement_activity_status('DEMO_A',a,'Ongoing');
  PERFORM set_config('demo.patrol',a,true);
