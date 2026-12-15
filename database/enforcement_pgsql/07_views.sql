@@ -11,4 +11,3 @@ CREATE VIEW enf.violation_details AS
  FROM public.traffic_violation v JOIN public.violation_type t USING(violation_type_id);
 CREATE VIEW enf.violation_statistics AS
  SELECT violation_name,count(*) AS total FROM enf.violation_details GROUP BY violation_name;
-GRANT SELECT ON enf.patrol_summary,enf.violation_details,enf.violation_statistics TO rs_enf_app,rs_enf_reader;

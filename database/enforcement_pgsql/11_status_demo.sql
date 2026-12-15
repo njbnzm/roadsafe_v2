@@ -1,7 +1,6 @@
 \set ON_ERROR_STOP on
 -- RoadSafe v2 — Simulate two competing updates and roll back the synthetic patrol after checking the times.
 BEGIN;
-SET LOCAL ROLE rs_enf_app;
 DO $$
 DECLARE a text;
 BEGIN
@@ -14,7 +13,6 @@ BEGIN
  CALL enf.update_enforcement_activity_status('TEST_A',a,'Completed','Ongoing','2026-01-01 11:30','2026-01-01 14:00');
  PERFORM set_config('demo.id',a,true);
 END $$;
-RESET ROLE;
 DO $$ BEGIN
  IF NOT EXISTS(SELECT FROM public.enforcement_activity WHERE activity_id=current_setting('demo.id')
  AND status='Completed' AND start_time='2026-01-01 11:30' AND end_time='2026-01-01 14:00')

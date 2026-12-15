@@ -17,7 +17,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.plan_enforcement_activity(officer text, title text, kind text, starts timestamp, ends timestamp, lat numeric, lon numeric, notes text, crew text[], OUT id text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  IF coalesce(cardinality(crew),0)=0 OR EXISTS(SELECT FROM unnest(crew) x WHERE nullif(trim(x),'') IS NULL) THEN RAISE EXCEPTION 'Crew required'; END IF;
@@ -31,7 +31,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.update_enforcement_activity_status(officer text, patrol text, new_status text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  UPDATE public.enforcement_activity SET status=new_status
@@ -42,7 +42,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.add_enforcement_crew(officer text, patrol text, member text, crew_role text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  PERFORM FROM public.enforcement_activity WHERE activity_id=patrol FOR UPDATE;
@@ -53,7 +53,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.remove_enforcement_crew(officer text, patrol text, member text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  DELETE FROM public.enforcement_assignment WHERE activity_id=patrol AND traffic_police_id=member AND role='Officer';
@@ -62,7 +62,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.record_patrol_violation(officer text, source_id text, kind text, person text, happened timestamp, notes text, OUT id text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  IF nullif(trim(source_id),'') IS NULL OR nullif(trim(person),'') IS NULL THEN RAISE EXCEPTION 'Missing source or person'; END IF;
@@ -73,7 +73,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.record_case_violation(officer text, source_id text, kind text, person text, happened timestamp, notes text, OUT id text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  IF nullif(trim(source_id),'') IS NULL OR nullif(trim(person),'') IS NULL THEN RAISE EXCEPTION 'Missing source or person'; END IF;
@@ -84,7 +84,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.record_violation_evidence(officer text, violation text, notes text, path text, kind text, uploaded timestamp, OUT id text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  id := enf.new_id('VEV');
@@ -94,7 +94,7 @@ BEGIN
 END $$;
 
 CREATE PROCEDURE enf.record_enforcement_outcome(officer text, violation text, kind text, recorded timestamp, notes text, OUT id text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM enf.actor(officer);
  IF kind NOT IN ('Summons issued','Warning','Vehicle impounded','Referred to court') THEN RAISE EXCEPTION 'Invalid outcome'; END IF;
@@ -103,5 +103,3 @@ BEGIN
  VALUES(id,kind,recorded,'Pending',notes,officer,violation);
  PERFORM set_config('enf.actor','',true);
 END $$;
-REVOKE EXECUTE ON ALL ROUTINES IN SCHEMA enf FROM PUBLIC;
-GRANT EXECUTE ON ALL PROCEDURES IN SCHEMA enf TO rs_enf_app;

@@ -1,8 +1,12 @@
 # What changed in RoadSafe v2?
 
+**Latest update** — 04_schema.sql replaces 04_access.sql. Scripts 05–11 and install.sql no longer depend on custom PostgreSQL roles. The procedure demos check business rules and audit history. The website and backup schedule are unchanged.
+
+## Historical comparison
+
 [GitHub comparison of the first two uploads](https://github.com/njbnzm/roadsafe_v2/compare/dd2bf2e...0f71e21)
 
-The first upload had 13 files. The second edited the root README and added 14 files. It left all 12 original files inside database/enforcement_pgsql intact. No existing SQL, timer or backup script needs to be reinstalled for the second upload. The timer still uses midnight in Malaysia. This explanatory commit adds comments and documentation only.
+The first upload had 13 files. The second edited the root README and added 14 files. It left all 12 original files inside database/enforcement_pgsql intact at that time. No existing SQL, timer or backup script needs to be reinstalled for the second upload. The timer still uses midnight in Malaysia. The following explanatory commit d91ae7c added comments and documentation only.
 
 ## Which files do I need?
 

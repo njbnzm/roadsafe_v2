@@ -38,7 +38,7 @@ From the original Laravel web directory after merging, with normal Composer depe
 The last test uses fake HTTP. Keep ENFORCEMENT_PROCEDURE_CONTRACT absent or false. Start the site normally. Verify the police dashboard, patrol planning form, crew list, violation detail and IT recovery warning. Do not restore a real backup as a UI test. Original EnforcementTest exercises multiple systems and requires disposable fixtures and a compatible Hub.
 
 ## 3. Understand the limits
-The current mode still uses the team's Hub. It does not guarantee the Hub calls procedures. With the SQL triggers installed, legacy writes can have a blank actor. The new format needs the [Hub changes](HUB_API_REQUIREMENTS.md) first. Do not revoke existing grants yet.
+The current mode still uses the team's Hub. It does not guarantee the Hub calls procedures. With the SQL triggers installed, legacy writes can have a blank actor. The new format needs the [Hub changes](HUB_API_REQUIREMENTS.md) first.
 
 User and case data remain owned by their respective modules. A roadside person or vehicle can be committed to the case database before a Hub failure. Reconcile uncertain writes and evidence uploads before retrying. JSON exports are unchanged. Mixed JSON restores can update other databases while leaving enforcement unchanged. Coordinate recovery across databases and use the VM dump for enforcement. The existing Laravel scheduler is independent of the daily midnight VM timer.
 

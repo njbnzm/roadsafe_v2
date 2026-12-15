@@ -5,7 +5,15 @@
 
 Step-by-step guide for an existing PostgreSQL database on an Ubuntu VirtualBox VM. The automatic backup runs **once daily at 12:00 AM Malaysia time**. There is no weekly job. Keep the latest seven successful daily archives. Manual archives remain until you remove them.
 
-This repository adds database objects to the six existing enforcement tables. It contains no passwords, sample records, Hub backend or Laravel project. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for privileges, integration requirements and recovery limits.
+This repository adds database objects to the six existing enforcement tables. It contains no passwords, sample records, Hub backend or Laravel project. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for integration requirements and recovery limits.
+
+## Update for existing users
+
+The installer now uses 04_schema.sql to create the enf schema. It creates no custom PostgreSQL roles and does not change current login permissions. The procedures run with the caller’s existing rights. The audit trigger writes as its owner so ordinary writers do not need direct access to audit history. The application still checks police accounts and crew assignments.
+
+**Already installed an earlier version?** Pulling files does not change the VM. Do not rerun install.sql or drop roles on a live cluster. Older accounts may own objects or have dependencies in other databases. Review ownership and memberships with the database administrator before any migration. If you only downloaded the old files, use the latest checkout for your first installation.
+
+The Hub account needs access to the enf schema, procedures, helper functions, sequence and relevant tables. Check this with the actual account in staging. Never use the postgres administrator as the application login. Existing direct write rights remain, so demonstrate procedure use through the Hub code or SQL logs.
 
 ## 1. Get the files inside Ubuntu
 Start your VM, press Ctrl+Alt+T and run each block in the same Bash terminal. Use Ctrl+Shift+V to paste. Stop on any error. If a command opens a pager, press q.
@@ -33,11 +41,11 @@ pg_lsclusters
 pg_dump --version
 sudo -u postgres psql -X -d roadsafe_enforcement -c 'SELECT current_database(),current_user,version();'
 sudo -u postgres psql -X -d roadsafe_enforcement -c '\dt public.*'
-sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT rolname FROM pg_roles WHERE rolname LIKE 'rs_enf_%'; SELECT to_regnamespace('enf');"
+sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT to_regnamespace('enf');"
 df -h /var
 ```
 
-Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, or any rs_enf roles or the enf schema already exist. Never rerun the original 01_schema.sql on a populated database. It drops tables.
+Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, or the enf schema already exists. Never rerun the original 01_schema.sql on a populated database. It drops tables.
 
 ## 3. Take a manual backup and test recovery
 Review the scripts before installing them. Pause application writes for a consistent comparison. Check that the paths below are available for RoadSafe. The install commands replace files of the same name.
@@ -84,7 +92,7 @@ sudo -u postgres psql -X -d roadsafe_enforcement -f "$stage/install.sql"
 
 Expect **COMMIT**. The installer runs 04–07 in order within one transaction. Do not run them again. If an error occurs, stop and save its text. If you reopen the terminal later, set stage to the exact printed path before using it.
 
-## 5. Demonstrate procedures, triggers, permissions and views
+## 5. Demonstrate procedures, triggers and views
 Run the demo on the test VM with at least one violation type. It creates temporary test rows and rolls them back. ID sequences can advance.
 
 ```bash
@@ -93,7 +101,7 @@ sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d roadsafe_enforcement -f "$stage/0
 sudo -u postgres psql -X -d roadsafe_enforcement -c 'TABLE enf.violation_statistics;'
 ```
 
-Check for **Direct delete blocked**, **Leader protected**, nine audit rows and **ROLLBACK**. The manual review should show six enabled audit triggers, eight callable procedures and no unexpected write grants. Rolled-back events disappear from history. Use 09 again to review committed changes and record the reviewer, date and findings. Redact personal data in screenshots.
+Check for **Leader protected**, nine audit rows and **ROLLBACK**. The manual review should show six enabled audit triggers, eight procedures before the optional upgrade. Rolled-back events disappear from history. Use 09 again to review committed changes and record the reviewer, date and findings. Redact personal data in screenshots.
 
 ## 6. Verify recovery after installation
 Repeat the manual backup and recovery commands in step 3 with the **new** dump. Expect eight procedures and six audit triggers. Check all six row counts. Test the restored database by pasting only the recovery database name.
@@ -132,4 +140,4 @@ Look for **Verified archive** and matching .dump and .sha256 files. File names u
 For the optional website integration, apply scripts 10 and 11 separately following [the application guide](docs/APPLICATION_CHANGES.md#4-enable-only-after-joint-testing). The extra status signature raises the procedure count to nine.
 
 ## 9. Coordinate with the Hub developer
-Existing application access remains unchanged. Keep the new roles unassigned until the Hub maps its eight pg actions to the matching procedures in 06_writes.sql. Verify officer identity, status transitions, ID generation, evidence paths and administrator recovery before changing login permissions. Avoid running competing ID generators. Review [the technical notes](database/enforcement_pgsql/README.md) before cutover.
+Existing application access remains unchanged. Ensure the Hub maps its eight pg actions to the matching procedures in 06_writes.sql. Verify officer identity, status transitions, ID generation, evidence paths and administrator recovery during integration. Avoid running competing ID generators. Review [the technical notes](database/enforcement_pgsql/README.md) before cutover.

@@ -8,6 +8,7 @@ CREATE TABLE enf.audit_log (
  before_row jsonb, after_row jsonb
 );
 CREATE INDEX audit_time ON enf.audit_log(recorded_at);
+-- Only the audit trigger writes with its owner’s rights so existing writers need no audit-table access.
 CREATE FUNCTION enf.audit_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
@@ -25,4 +26,3 @@ BEGIN
  FOR EACH ROW EXECUTE FUNCTION enf.audit_change()',t);
  END LOOP;
 END $$;
-GRANT SELECT ON enf.audit_log TO rs_enf_auditor;
