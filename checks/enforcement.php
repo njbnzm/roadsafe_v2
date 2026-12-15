@@ -53,7 +53,7 @@ namespace {
     $controllers = file_get_contents($files.'PatrolController.php').file_get_contents($files.'ViolationController.php');
     preg_match_all("/enforcementAction\\(\\\$request, '([a-z_]+)'/", $controllers, $actions);
     $sql = file_get_contents(__DIR__.'/../database/enforcement_pgsql/06_writes.sql');
-    preg_match_all('/CREATE PROCEDURE enf\.([a-z_]+)/', $sql, $procedures);
+    preg_match_all('/CREATE PROCEDURE public\.sp_([a-z_]+)/', $sql, $procedures);
     sort($actions[1]);
     sort($procedures[1]);
     check(count($actions[1]) === 8 && $actions[1] === $procedures[1], 'Action mapping mismatch');

@@ -26,7 +26,7 @@ From the extracted directory, use a temporary readable staging directory if post
     sudo chown postgres:postgres "$stage"
     sudo -u postgres psql -X -d roadsafe_enforcement -f "$stage/install.sql"
 
-Only install.sql runs 04 through 07, in one transaction. An error aborts the transaction. An existing enf schema stops installation. Do not rerun after success. No custom accounts are created. For rollback after commit, pause writes, recover the pre-install dump separately, reconcile any later data and arrange a controlled cutover.
+Only install.sql runs 04 through 07, in one transaction. An error aborts the transaction. The installer expects roadsafe_najib and stops if an earlier enf schema exists. Do not rerun after success. No custom accounts are created. For rollback after commit, pause writes, recover the pre-install dump separately, reconcile any later data and arrange a controlled cutover.
 
 ## 4. Lecturer demonstration and manual audit
 Run in the same shell with the stage variable still set. Use a test database with at least one violation type.
@@ -57,7 +57,7 @@ Each run creates a new roadsafe_recovery_* database and prints its name. It neve
 For VM loss, copy successful archives and checksums to encrypted storage outside the VM. Keep database role definitions and memberships separately secured (for example an administrator-managed pg_dumpall --roles-only --no-role-passwords export). Recreate required roles on a replacement cluster before restoring. Restore evidence files separately from Laravel storage. The dump covers one database and excludes other team databases, uploaded media, Ubuntu settings and the timer. This is snapshot recovery, with up to a day's changes at risk between successful daily backups.
 
 ## 7. Hub handoff
-The main Laravel app sends pg actions through HubApiService. Map each action to CALL enf.<action> using bound parameters in 06_writes.sql. 08 demonstrates all argument orders. Supply NULL for OUT id in plain SQL and return the resulting ID in the Hub response. Decode crew_json to a text array with leader first. Decode description_json to plain text. Confirm local timestamp handling. Check active officers, case and person IDs in their owning databases. Agree with the team on status transitions, leader protection, evidence ID allocation and Pending outcomes before switching.
+The main Laravel app sends pg actions through HubApiService. Map each action to CALL public.sp_<action> using bound parameters in 06_writes.sql. 08 demonstrates all argument orders. Supply NULL for OUT id in plain SQL and return the resulting ID in the Hub response. Decode crew_json to a text array with leader first. Decode description_json to plain text. Confirm local timestamp handling. Check active officers, case and person IDs in their owning databases. Agree with the team on status transitions, leader protection, evidence ID allocation and Pending outcomes before switching.
 
 The Hub must use its existing account and call the procedures for writes. Avoid concurrent legacy ID generation. The new shared sequence may leave gaps and starts above existing numeric suffixes. No new delete operation for legal records is introduced. The lookup table stays administrator-maintained.
 

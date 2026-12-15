@@ -3,15 +3,15 @@ BEGIN;
 DO $$
 DECLARE a text;
 BEGIN
- CALL enf.plan_enforcement_activity('DEMO_A','Demo','Patrol',localtimestamp,NULL,2.2,102.2,NULL,ARRAY['DEMO_A'],a);
- CALL enf.add_enforcement_crew('DEMO_A',a,'DEMO_B','Officer');
- CALL enf.remove_enforcement_crew('DEMO_A',a,'DEMO_B');
+ CALL public.sp_plan_enforcement_activity('DEMO_A','Demo','Patrol',localtimestamp,NULL,2.2,102.2,NULL,ARRAY['DEMO_A'],a);
+ CALL public.sp_add_enforcement_crew('DEMO_A',a,'DEMO_B','Officer');
+ CALL public.sp_remove_enforcement_crew('DEMO_A',a,'DEMO_B');
  BEGIN
-  CALL enf.remove_enforcement_crew('DEMO_A',a,'DEMO_A');
+  CALL public.sp_remove_enforcement_crew('DEMO_A',a,'DEMO_A');
   RAISE EXCEPTION 'Unprotected leader' USING ERRCODE='23514';
  EXCEPTION WHEN raise_exception THEN RAISE NOTICE 'Leader protected';
  END;
- CALL enf.update_enforcement_activity_status('DEMO_A',a,'Ongoing');
+ CALL public.sp_update_enforcement_activity_status('DEMO_A',a,'Ongoing');
  PERFORM set_config('demo.patrol',a,true);
 END $$;
 SELECT set_config('demo.type',(SELECT violation_type_id FROM public.violation_type LIMIT 1),true);
@@ -19,18 +19,18 @@ DO $$
 DECLARE a text:=current_setting('demo.patrol'); typ text:=current_setting('demo.type');
  v text; other_id text; attachment text; result_id text;
 BEGIN
- CALL enf.record_patrol_violation('DEMO_A',a,typ,'DEMO_PERSON',localtimestamp,NULL,v);
- CALL enf.record_case_violation('DEMO_A','DEMO_CASE',typ,'DEMO_PERSON',localtimestamp,NULL,other_id);
- CALL enf.record_violation_evidence('DEMO_A',v,NULL,'demo/example.jpg','Photo',localtimestamp,attachment);
- CALL enf.record_enforcement_outcome('DEMO_A',v,'Warning',localtimestamp,NULL,result_id);
- IF NOT EXISTS(SELECT FROM enf.violation_details WHERE violation_id=v AND evidence_count=1 AND latest_outcome='Warning')
- OR NOT EXISTS(SELECT FROM enf.patrol_summary WHERE activity_id=a AND crew_count=1 AND violation_count=1 AND status='Ongoing')
+ CALL public.sp_record_patrol_violation('DEMO_A',a,typ,'DEMO_PERSON',localtimestamp,NULL,v);
+ CALL public.sp_record_case_violation('DEMO_A','DEMO_CASE',typ,'DEMO_PERSON',localtimestamp,NULL,other_id);
+ CALL public.sp_record_violation_evidence('DEMO_A',v,NULL,'demo/example.jpg','Photo',localtimestamp,attachment);
+ CALL public.sp_record_enforcement_outcome('DEMO_A',v,'Warning',localtimestamp,NULL,result_id);
+ IF NOT EXISTS(SELECT FROM public.vw_violation_details WHERE violation_id=v AND evidence_count=1 AND latest_outcome='Warning')
+ OR NOT EXISTS(SELECT FROM public.vw_enforcement_summary WHERE activity_id=a AND crew_count=1 AND violation_count=1 AND status='Ongoing')
  THEN RAISE EXCEPTION 'Unexpected view results'; END IF;
 END $$;
 SELECT operation,relation_name,actor,before_row->>'status' AS old_status,after_row->>'status' AS new_status
- FROM enf.audit_log WHERE transaction_id=txid_current() ORDER BY audit_id;
+ FROM public.enforcement_audit_log WHERE transaction_id=txid_current() ORDER BY audit_id;
 DO $$ BEGIN
- IF (SELECT count(*) FROM enf.audit_log WHERE transaction_id=txid_current() AND actor='DEMO_A')<>9
+ IF (SELECT count(*) FROM public.enforcement_audit_log WHERE transaction_id=txid_current() AND actor='DEMO_A')<>9
  THEN RAISE EXCEPTION 'Expected nine audit entries'; END IF;
 END $$;
 ROLLBACK;

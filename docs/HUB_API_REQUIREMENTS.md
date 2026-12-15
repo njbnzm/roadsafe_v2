@@ -2,7 +2,7 @@
 
 The current HTTP client sends POST /api/pg/action/{name}. Keep the existing server-side API key validation and allowlist. Treat the Laravel server as the authenticated source of actor_id only after verifying the caller. Never accept a browser-supplied officer identity as proof of authorization. Use parameterized CALL statements with the exact signatures in [06_writes.sql](../database/enforcement_pgsql/06_writes.sql) and [10_status_times.sql](../database/enforcement_pgsql/10_status_times.sql). The first argument is always actor_id. A literal NULL occupies each OUT parameter in plain SQL. Decode description_json once into nullable text and crew_json into an ordered text array. Return JSON with ok true only after commit.
 
-| Action and same-named enf procedure | Inputs after actor_id, in order | Laravel success response fields |
+| Action (prepend public.sp_ for the SQL procedure) | Inputs after actor_id, in order | Laravel success response fields |
 |---|---|---|
 | plan_enforcement_activity | activity_name, activity_type, start_time, end_time, latitude, longitude, decoded description, decoded crew, NULL | returned = new ENF ID |
 | update_enforcement_activity_status | activity_id, status, current_status, start_time, end_time | affected = 1 |

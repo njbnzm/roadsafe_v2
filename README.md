@@ -1,4 +1,6 @@
 # RoadSafe Melaka • Traffic Enforcement
+[How the audit trail works and how to check existing triggers](docs/AUDIT_TRAIL.md)
+
 [What changed since the first upload?](docs/WHAT_CHANGED.md) · [Optional checks](checks/README.md)
 
 **Website update** · [Laravel installation steps](docs/APPLICATION_CHANGES.md) · [Hub developer handoff](docs/HUB_API_REQUIREMENTS.md)
@@ -9,11 +11,11 @@ This repository adds database objects to the six existing enforcement tables. It
 
 ## Update for existing users
 
-The installer now uses 04_schema.sql to create the enf schema. It creates no custom PostgreSQL roles and does not change current login permissions. The procedures run with the caller’s existing rights. The audit trigger writes as its owner so ordinary writers do not need direct access to audit history. The application still checks police accounts and crew assignments.
+The installer now uses 04_preflight.sql to check the existing public schema. It creates no roles or schemas. It grants roadsafe_najib use of the new ID sequence, helper functions and procedures, plus SELECT on the three new views. The procedures run with the caller’s existing rights. The audit trigger writes as its owner so ordinary writers do not need direct access to audit history. The application still checks police accounts and crew assignments.
 
 **Already installed an earlier version?** Pulling files does not change the VM. Do not rerun install.sql or drop roles on a live cluster. Older accounts may own objects or have dependencies in other databases. Review ownership and memberships with the database administrator before any migration. If you only downloaded the old files, use the latest checkout for your first installation.
 
-The Hub account needs access to the enf schema, procedures, helper functions, sequence and relevant tables. Check this with the actual account in staging. Never use the postgres administrator as the application login. Existing direct write rights remain, so demonstrate procedure use through the Hub code or SQL logs.
+The Hub account needs access to the public schema, procedures, helper functions, sequence and relevant tables. Check this with the actual account in staging. Never use the postgres administrator as the application login. Existing direct write rights remain, so demonstrate procedure use through the Hub code or SQL logs.
 
 ## 1. Get the files inside Ubuntu
 Start your VM, press Ctrl+Alt+T and run each block in the same Bash terminal. Use Ctrl+Shift+V to paste. Stop on any error. If a command opens a pager, press q.
@@ -31,7 +33,7 @@ cd "$HOME/roadsafe_v2/database/enforcement_pgsql"
 ls -1
 ```
 
-For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–11, two shell scripts, two systemd files and README.md.
+For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–11, check_triggers.sql, two shell scripts, two systemd files and README.md.
 
 ## 2. Check the database before making changes
 Use a test VM clone first. Keep its network isolated from production. These instructions assume a local default PostgreSQL cluster with peer authentication, a standard public schema and a working sudo account.
@@ -41,11 +43,13 @@ pg_lsclusters
 pg_dump --version
 sudo -u postgres psql -X -d roadsafe_enforcement -c 'SELECT current_database(),current_user,version();'
 sudo -u postgres psql -X -d roadsafe_enforcement -c '\dt public.*'
-sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT to_regnamespace('enf');"
+sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT to_regnamespace('enf'), to_regclass('public.enforcement_audit_log'), to_regrole('roadsafe_najib');"
 df -h /var
 ```
 
-Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, or the enf schema already exists. Never rerun the original 01_schema.sql on a populated database. It drops tables.
+Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, if the existing API login is missing, or if either the earlier enf schema or the new audit table exists. Never rerun the original 01_schema.sql on a populated database. It drops tables.
+
+Check for existing triggers before installing. Run `sudo -u postgres psql -X -P pager=off -d roadsafe_enforcement < check_triggers.sql` and review any existing audit logic for overlap.
 
 ## 3. Take a manual backup and test recovery
 Review the scripts before installing them. Pause application writes for a consistent comparison. Check that the paths below are available for RoadSafe. The install commands replace files of the same name.
@@ -98,7 +102,7 @@ Run the demo on the test VM with at least one violation type. It creates tempora
 ```bash
 sudo -u postgres psql -X -d roadsafe_enforcement -f "$stage/08_demo.sql"
 sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d roadsafe_enforcement -f "$stage/09_manual_audit.sql"
-sudo -u postgres psql -X -d roadsafe_enforcement -c 'TABLE enf.violation_statistics;'
+sudo -u postgres psql -X -d roadsafe_enforcement -c 'TABLE public.vw_violation_statistics;'
 ```
 
 Check for **Leader protected**, nine audit rows and **ROLLBACK**. The manual review should show six enabled audit triggers, eight procedures before the optional upgrade. Rolled-back events disappear from history. Use 09 again to review committed changes and record the reviewer, date and findings. Redact personal data in screenshots.

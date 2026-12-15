@@ -1,6 +1,6 @@
 # What changed in RoadSafe v2?
 
-**Latest update** — 04_schema.sql replaces 04_access.sql. Scripts 05–11 and install.sql no longer depend on custom PostgreSQL roles. The procedure demos check business rules and audit history. The website and backup schedule are unchanged.
+**Latest update** — 04_preflight.sql replaces 04_schema.sql. All new objects use public. Procedures use sp_, functions fn_, views vw_ and triggers trg_audit_. The Hub API action names stay unchanged. Scripts 05–11 and install.sql no longer depend on custom PostgreSQL roles. The procedure demos check business rules and audit history. The website and backup schedule are unchanged.
 
 ## Historical comparison
 
