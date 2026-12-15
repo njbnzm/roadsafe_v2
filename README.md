@@ -1,17 +1,26 @@
-# RoadSafe Melaka • Traffic Enforcement
-[Hub integration • start here for DB5 API writes](hub/README.md)
+# RoadSafe Melaka • DB5 from start to finish
 
-[How the audit trail works and how to check existing triggers](docs/AUDIT_TRAIL.md)
+**[Original files vs current version, including six Laravel diffs](docs/WHAT_CHANGED.md)** · [Audit trail](docs/AUDIT_TRAIL.md) · [Hub action mapping](docs/HUB_API_REQUIREMENTS.md) · [Database reference](database/enforcement_pgsql/README.md)
 
-[What changed since the first upload?](docs/WHAT_CHANGED.md) · [Optional checks](checks/README.md)
+## Before starting
 
-**Website update** · [Laravel installation steps](docs/APPLICATION_CHANGES.md) · [Hub developer handoff](docs/HUB_API_REQUIREMENTS.md)
+This is the upgrade for Najib’s **existing** roadsafe_enforcement database. Your screenshots show PostgreSQL 18 on Ubuntu, six public tables owned by postgres and CRUD privileges for roadsafe_najib. Keep those owners and the existing API login. Leave connection_test alone. Check current installation state in step 2 even if you already pulled the files.
+
+| Where | Who and what |
+|---|---|
+| Ubuntu VM | Najib runs 1–8 and the database checks in 11–13. |
+| Windows Hub laptop | Hub maintainer prepares three Python files in 9. |
+| Existing Laravel project | Website maintainer merges nine paths in 10. Both maintainers switch together in 11. |
+
+A police form goes through Laravel → HubApiService → FastAPI pg action → PostgreSQL CALL → table change → audit trigger. GitHub stores the upgrade files. A push never installs them on any of these machines.
+
+**Rehearsal first.** Use an isolated VM clone with the same database name, a private Hub copy, staging Laravel, test storage and test member databases. Complete the whole guide there. Then schedule a maintenance window and repeat on the actual systems, skipping synthetic test writes on live data. Save private copies of the original site, Hub and configuration before replacing anything. Rotate previously shared passwords and keys with the team. Never upload .env files.
 
 Step-by-step guide for an existing PostgreSQL database on an Ubuntu VirtualBox VM. The automatic backup runs **once daily at 12:00 AM Malaysia time**. There is no weekly job. Keep the latest seven successful daily archives. Manual archives remain until you remove them.
 
-This repository adds database objects to the six existing enforcement tables. It contains no passwords, sample records, Hub backend or Laravel project. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for integration requirements and recovery limits.
+This repository adds database objects to the six existing enforcement tables. It includes a Hub adapter and selected Laravel files. Keep the original projects. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for integration requirements and recovery limits.
 
-## Update for existing users
+### Existing installations
 
 The installer now uses 04_preflight.sql to check the existing public schema. It creates no roles or schemas. It grants roadsafe_najib use of the new ID sequence, helper functions and procedures, plus SELECT on the three new views. The procedures run with the caller’s existing rights. The audit trigger writes as its owner so ordinary writers do not need direct access to audit history. The application still checks police accounts and crew assignments.
 
@@ -27,7 +36,19 @@ cd "$HOME"
 git --version
 ```
 
-If Git is missing, run `sudo apt update` and then `sudo apt install git`. Clone once into a new folder.
+If Git is missing, run `sudo apt update` and then `sudo apt install git`. **If ~/roadsafe_v2 already exists, use this block and skip the clone block.** Stop if there are local changes or the remote is a different project.
+
+```bash
+cd ~/roadsafe_v2
+git status --short
+git remote -v
+git pull --ff-only origin main
+git log -1 --oneline
+cd database/enforcement_pgsql
+ls -1
+```
+
+**Only for a first download**, clone once.
 
 ```bash
 git clone https://github.com/njbnzm/roadsafe_v2.git
@@ -35,7 +56,7 @@ cd "$HOME/roadsafe_v2/database/enforcement_pgsql"
 ls -1
 ```
 
-For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–11, check_triggers.sql, two shell scripts, two systemd files and README.md.
+For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–12, check_triggers.sql, two shell scripts, two systemd files and README.md.
 
 ## 2. Check the database before making changes
 Use a test VM clone first. Keep its network isolated from production. These instructions assume a local default PostgreSQL cluster with peer authentication, a standard public schema and a working sudo account.
@@ -49,12 +70,18 @@ sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT to_regnamespace('enf
 df -h /var
 ```
 
-Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, if the existing API login is missing, or if either the earlier enf schema or the new audit table exists. Never rerun the original 01_schema.sql on a populated database. It drops tables.
+Check the server is online, pg_dump is at least as new as the server, and the database is roadsafe_enforcement. Expect enforcement_activity, enforcement_assignment, traffic_violation, violation_type, violation_evidence and enforcement_outcome. Stop if any are missing, multiple clusters make the target unclear, if the existing API login is missing, or if the earlier enf schema exists. A blank enf result is expected. **Only if enforcement_audit_log already exists**, inspect the installed objects now.
+
+```bash
+sudo -u postgres psql -X -v ON_ERROR_STOP=1 -P pager=off -d roadsafe_enforcement < 09_manual_audit.sql
+```
+
+Run that last block **only for an existing installation**. Expect six enabled audit triggers and eight or nine procedure signatures. For a matching public installation, still take the backup and stage the files, then skip the installer and go to step 5. Stop for review if the objects are incomplete or from a different version. Never rerun the original 01_schema.sql on a populated database. It drops tables.
 
 Check for existing triggers before installing. Run `sudo -u postgres psql -X -P pager=off -d roadsafe_enforcement < check_triggers.sql` and review any existing audit logic for overlap.
 
 ## 3. Take a manual backup and test recovery
-Review the scripts before installing them. Pause application writes for a consistent comparison. Check that the paths below are available for RoadSafe. The install commands replace files of the same name.
+Review the scripts before installing them. Pause all DB5 writers through step 11. The old Hub uses MAX-based IDs and must stay stopped once the sequence is initialized. Check that the paths below are available for RoadSafe. The install commands replace files of the same name.
 
 ```bash
 sudo install -d -m 755 /opt/roadsafe
@@ -93,12 +120,35 @@ stage=$(sudo mktemp -d /var/tmp/rs-enf.XXXXXXXX)
 echo "$stage"
 sudo install -m 644 *.sql "$stage/"
 sudo chown postgres:postgres "$stage"
+```
+
+**Fresh installation only** when step 2 found no previous installation. Never run every SQL file alphabetically.
+
+```bash
 sudo -u postgres psql -X -d roadsafe_enforcement -f "$stage/install.sql"
 ```
 
 Expect **COMMIT**. The installer runs 04–07 in order within one transaction. Do not run them again. If an error occurs, stop and save its text. If you reopen the terminal later, set stage to the exact printed path before using it.
 
-## 5. Demonstrate procedures, triggers and views
+## 5. Finish the Hub database upgrade and verify it
+
+Check the status signatures on Ubuntu.
+
+    sudo -u postgres psql -X -d roadsafe_enforcement -c "SELECT oid::regprocedure FROM pg_proc WHERE proname='sp_update_enforcement_activity_status' AND pronamespace='public'::regnamespace;"
+
+If only the three-argument version appears, run 10 once. If both three and six appear, skip 10. Stop for any other result.
+
+    sudo -u postgres psql -X -d roadsafe_enforcement < 10_status_times.sql
+
+Apply 12 after 10 for the reviewed Hub. Skip if already applied at this version. It replaces two crew procedures to preserve leader handover. Expect COMMIT.
+
+    sudo -u postgres psql -X -d roadsafe_enforcement < 12_hub_crew.sql
+
+On the test VM run 11. Expect **Stale update blocked** and ROLLBACK.
+
+    sudo -u postgres psql -X -d roadsafe_enforcement < 11_status_demo.sql
+
+### Check the finished installation
 Run the demo on the test VM with at least one violation type. It creates temporary test rows and rolls them back. ID sequences can advance.
 
 ```bash
@@ -107,10 +157,10 @@ sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d roadsafe_enforcement -f "$stage/0
 sudo -u postgres psql -X -d roadsafe_enforcement -c 'TABLE public.vw_violation_statistics;'
 ```
 
-Check for **Leader protected**, nine audit rows and **ROLLBACK**. The manual review should show six enabled audit triggers, eight procedures before the optional upgrade. Rolled-back events disappear from history. Use 09 again to review committed changes and record the reviewer, date and findings. Redact personal data in screenshots.
+Check for **Leader protected**, nine audit rows and **ROLLBACK**. The manual review should show six enabled audit triggers, nine procedure signatures for eight actions because status has two versions. Rolled-back events disappear from history. Use 09 again to review committed changes and record the reviewer, date and findings. Redact personal data in screenshots.
 
 ## 6. Verify recovery after installation
-Repeat the manual backup and recovery commands in step 3 with the **new** dump. Expect eight procedures and six audit triggers. Check all six row counts. Test the restored database by pasting only the recovery database name.
+Repeat the manual backup and recovery commands in step 3 with the **new** dump. Expect nine procedure signatures and six audit triggers. Check all six row counts. Test the restored database by pasting only the recovery database name.
 
 ```bash
 read -r -p "Recovery database name: " restored
@@ -135,7 +185,8 @@ systemd-analyze calendar '*-*-* 00:00:00 Asia/Kuala_Lumpur'
 
 Expect **enabled** and a next run at midnight Malaysia time. A UTC display shows 16:00 on the preceding date. Keep the host awake and the VM running at midnight. Missed jobs are skipped. No automatic catch-up runs at startup.
 
-## 8. Check the first backup the next morning
+## 8. Save this check for the next morning
+Continue to step 9 immediately. After the first midnight run, return here.
 ```bash
 sudo journalctl -u roadsafe-enforcement.service -n 30 --no-pager
 sudo ls -lh /var/backups/roadsafe/enforcement/daily/
@@ -143,7 +194,86 @@ sudo ls -lh /var/backups/roadsafe/enforcement/daily/
 
 Look for **Verified archive** and matching .dump and .sha256 files. File names use UTC. If the directory is missing before the first run, that is expected. If the service failed, check PostgreSQL status, free space and the journal before retrying. To stop future runs use `sudo systemctl disable --now roadsafe-enforcement.timer`.
 
-For the optional website integration, apply scripts 10 and 11 separately following [the application guide](docs/APPLICATION_CHANGES.md#4-enable-only-after-joint-testing). The extra status signature raises the procedure count to nine.
+## 9. Prepare the Hub on Windows
 
-## 9. Coordinate with the Hub developer
-Existing application access remains unchanged. Ensure the Hub maps its eight pg actions to the matching procedures in 06_writes.sql. Verify officer identity, status transitions, ID generation, evidence paths and administrator recovery during integration. Avoid running competing ID generators. Review [the technical notes](database/enforcement_pgsql/README.md) before cutover.
+Download this repository and place its hub directory beside the original host-api folder inside a private test copy of ws2-kit. Open PowerShell in ws2-kit. Use Python 3.10+ or the team's Python launcher. Run
+
+    python hub/prepare.py host-api prepared-db5
+
+The generator checks the reviewed versions of main.py and queries.py before generating any replacements. It normalizes line endings. It does not load .env or contact a database. If a hash differs, stop and compare with the teammate's newer files. Use a fresh destination for each run.
+
+Inspect prepared-db5. It should contain main.py, queries.py and enforcement_api.py. Keep copies of the original two files outside the repository.
+
+In PowerShell compare the files before copying. Git returns 1 for differences.
+
+    git diff --no-index host-api/main.py prepared-db5/main.py
+    git diff --no-index host-api/queries.py prepared-db5/queries.py
+
+Keep the Hub stopped during replacement. From ws2-kit run
+
+    Copy-Item prepared-db5/*.py host-api/
+
+Keep the existing Python environment and private host-api/.env. Check PG_TYPE=postgresql, PG_HOST points to the intended VM, PG_PORT=5432, PG_NAME=roadsafe_enforcement and PG_USER=roadsafe_najib. Leave pg2 and mssql alone. Do not start accepting requests yet.
+
+## 10. Merge the Laravel files
+
+1. Open the existing RoadSafe project. Find the web directory containing artisan, composer.json and routes/web.php. Use the outer web/app directory. Leave web/app/app alone.
+2. Save a clean branch or private backup of that project. Work in a staging copy with test databases, test storage and an isolated Hub. Never point feature tests at live databases.
+3. Clone roadsafe_v2 alongside the original project or pull the latest main branch in your existing roadsafe_v2 checkout. In VS Code compare the paths below with your current versions. Merge any newer teammate edits. Copy only the files below to matching paths under the original web directory. Create missing subdirectories as needed.
+
+| Relative path | Change |
+|---|---|
+| app/Services/HubApiService.php | Checks active police identity and prepares the eight enforcement actions |
+| config/enforcement.php | New setting, off by default |
+| app/Http/Controllers/Police/PatrolController.php | Routes four actions through the checked method |
+| app/Http/Controllers/Police/ViolationController.php | Routes four actions, fixes NextId import, removes unused direct insert and supports database evidence IDs |
+| app/Http/Controllers/Police/DashboardController.php | Converts Hub result rows into objects for Blade and distinguishes failure from zero patrols |
+| resources/views/police/patrols/create.blade.php | Original planning form recovered from njbnzm/roadsafe-melaka. Keep your version if already present and compatible |
+| app/Support/Backups.php | Skips direct JSON recovery of enforcement and reports it as unchanged |
+| resources/views/it/backups.blade.php | Explains the exception before restore |
+| tests/Feature/EnforcementHubTest.php | Simulates Hub transport for both formats |
+
+The repository web folder is a partial update. Do not replace the whole project. Keep existing routes, dependencies, storage and private configuration. From the roadsafe_v2 root, the optional command `php checks/enforcement.php` should print PASS. The checks folder has no installation step.
+
+## 11. Switch both services together
+
+1. On the Hub laptop start the updated host-api using the team's usual launcher and tunnel. Check for startup errors. Keep ordinary users paused.
+2. In the Laravel project's private .env confirm the Hub URL and key match this instance. Add or update one line, `ENFORCEMENT_PROCEDURE_CONTRACT=true`. The default false format omits the actor required by the updated Hub.
+3. Open a terminal in the full web directory containing artisan. With normal Composer dependencies installed, run the following on staging. On live, run only the two cache commands.
+
+```bash
+php artisan config:clear
+php artisan view:clear
+php artisan test --filter=EnforcementHubTest
+```
+
+4. Restart long-running Laravel workers and start the site normally. The automated test fakes HTTP. Verify real requests separately in step 12 before reopening writes.
+
+## 12. Verify the website and collect evidence
+
+1. Sign in as an active officer. Plan a patrol with two officers. Note the ENF ID.
+2. Start the patrol. Try a duplicate assignment, replace the leader, remove the new leader and verify one leader remains. Try to remove the final officer and confirm refusal.
+3. Record a patrol violation and a case violation. Add evidence and a warning. Reload the details and verify the file opens.
+4. Run 09_manual_audit.sql under the administrator account. Compare the DB login, actor and operations with the website. The actor is the officer making the request, not necessarily the crew member being edited.
+5. Check the Hub's pg action definitions in enforcement_api.py for CALL public.sp_ statements. Confirm the separate IT audit page still works. Take a fresh database backup after deployment.
+
+If a response is uncertain, inspect the records before retrying. The separate case database can already have a person or vehicle committed. The filesystem can contain an upload without a matching evidence row.
+
+On Ubuntu, from the enforcement_pgsql folder, run
+
+```bash
+sudo -u postgres psql -X -P pager=off -v ON_ERROR_STOP=1 -d roadsafe_enforcement < 09_manual_audit.sql
+sudo -u postgres /opt/roadsafe/backup.sh manual
+```
+
+Record the reviewer, date, affected table, operation, actor, expected and actual result and any follow-up. Save redacted evidence of the six triggers, nine signatures, a committed event, the backup, recovery counts and timer. The website IT page reads MySQL history separately. On live verify reads, configuration and the first authorized transaction with the team. Resume normal traffic only after checks pass. Return to step 8 after midnight.
+
+## 13. If something goes wrong
+
+Pause writes. Restore the original main.py and queries.py and restore the saved Laravel files and previous flag together, clear cached configuration and restart the Hub. Do not mix the legacy MAX-based ID generator with the procedure sequence. Before resuming writes verify sequence alignment, data and crew rules with the database administrator. For database recovery use a verified dump in a separate database. Never rerun 01_schema.sql to roll back.
+
+For a later recovery, stop writes and preserve the current state. In step 3 use the full path to the chosen **existing** archive with its matching checksum. Compare against counts and records from that backup time. Check the restored version before using step 6. Scripts 10 and 12 target roadsafe_enforcement and must stay off the recovery copy. Before switching, reconcile later transactions, uploaded evidence and cross-database references. Allow space for every recovery copy.
+
+### Validation scope
+
+FastAPI TestClient exercised the generated files against isolated PostgreSQL 17.12 with repository sample data, admin-owned tables and the existing-style roadsafe_najib login. All eight actions, five read queries, rejected missing API key and actor, stale status, duplicate member, leader handover, missing and final officer passed. Thirteen audit events carried the synthetic actor in one test run. The live team network, Laravel browser workflow and other members' live databases were not tested.
