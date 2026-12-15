@@ -1,5 +1,7 @@
 # Original RoadSafe sources compared with v2
 
+[🟥 🟩 See every Hub change in main.py, queries.py and enforcement_api.py](../hub/CHANGES.md)
+
 [Start-to-finish installation](../README.md) · [Changes inside v2 since its first upload](https://github.com/njbnzm/roadsafe_v2/compare/dd2bf2e...df0b763)
 
 The comparison below starts earlier than the GitHub history of this repository. It uses the original PostgreSQL scripts, the outer unzipped Drive web project and the WS2 Live Query Kit (2) upload. The target is the application code at [df0b763](https://github.com/njbnzm/roadsafe_v2/tree/df0b763). This describes source files. Verify what is actually installed using the walkthrough.

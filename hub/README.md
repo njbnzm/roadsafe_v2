@@ -1,5 +1,7 @@
 # DB5 Hub integration • WS2 Live Query Kit
 
+[🟥 🟩 See every Hub change in main.py, queries.py and enforcement_api.py](CHANGES.md)
+
 The reviewed kit uses Python FastAPI and psycopg2. Its original host-api/queries.py lines 868–1134 perform all eight DB5 writes directly. This update replaces only ACTIONS["pg"] and adapts the action handler to CALL results. The original pg reads, backup endpoint, API key checks, pg2 and mssql actions stay in place. No changes to server-gateway are needed for the Laravel client shown here.
 
 ## 1. Prepare a private test setup

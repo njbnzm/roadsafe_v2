@@ -1,5 +1,7 @@
 # RoadSafe Melaka • DB5 from start to finish
 
+[🟥 🟩 See every Hub change in main.py, queries.py and enforcement_api.py](hub/CHANGES.md)
+
 **[Original files vs current version, including six Laravel diffs](docs/WHAT_CHANGED.md)** · [Audit trail](docs/AUDIT_TRAIL.md) · [Hub action mapping](docs/HUB_API_REQUIREMENTS.md) · [Database reference](database/enforcement_pgsql/README.md)
 
 ## Before starting
