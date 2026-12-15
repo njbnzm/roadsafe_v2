@@ -1,6 +1,8 @@
 # RoadSafe Melaka • DB5 from start to finish
 
-**Start here.** Follow the numbered steps below. [🟩 View only the new and updated code](CHANGES.md) if you want to review changes.
+**Hub and website teammate** — [Use this separate checklist](TEAMMATE.txt). Skip the Ubuntu steps.
+
+**Najib** — Follow the numbered steps below. [Review removed, added and changed lines](CHANGES.md).
 
 | Folder | Destination | What to use |
 |---|---|---|
@@ -215,14 +217,14 @@ Look for **Verified archive** and matching .dump and .sha256 files. File names u
 | Relative path | Change |
 |---|---|
 | app/Services/HubApiService.php | Checks active police identity and prepares the eight enforcement actions |
-| config/enforcement.php | New setting, off by default |
+| config/enforcement.php | Required for the updated Hub. Enable the Laravel flag in step 11 |
 | app/Http/Controllers/Police/PatrolController.php | Routes four actions through the checked method |
 | app/Http/Controllers/Police/ViolationController.php | Routes four actions, fixes NextId import, removes unused direct insert and supports database evidence IDs |
 | app/Http/Controllers/Police/DashboardController.php | Converts Hub result rows into objects for Blade and distinguishes failure from zero patrols |
 | resources/views/police/patrols/create.blade.php | Original planning form recovered from njbnzm/roadsafe-melaka. Keep your version if already present and compatible |
 | app/Support/Backups.php | Skips direct JSON recovery of enforcement and reports it as unchanged |
 | resources/views/it/backups.blade.php | Explains the exception before restore |
-| tests/Feature/EnforcementHubTest.php | Simulates Hub transport for both formats |
+| tests/Feature/EnforcementHubTest.php | Optional on staging only. Simulates Hub transport for both formats |
 
 The repository web folder is a partial update. Do not replace the whole project. Keep existing routes, dependencies, storage and private configuration.
 
@@ -230,7 +232,7 @@ The repository web folder is a partial update. Do not replace the whole project.
 
 1. On the Hub laptop start the updated host-api using the team's usual launcher and tunnel. Check for startup errors. Keep ordinary users paused.
 2. In the Laravel project's private .env confirm the Hub URL and key match this instance. Add or update one line, `ENFORCEMENT_PROCEDURE_CONTRACT=true`. The default false format omits the actor required by the updated Hub.
-3. Open a terminal in the full web directory containing artisan. With normal Composer dependencies installed, run the following on staging. On live, run only the two cache commands.
+3. Open a terminal in the full web directory containing artisan. With normal Composer dependencies installed, run the two cache commands. The third command is optional on staging with the test file installed.
 
 ```bash
 php artisan config:clear
