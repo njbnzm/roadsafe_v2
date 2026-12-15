@@ -1,18 +1,18 @@
 # RoadSafe Melaka • DB5 from start to finish
 
-[🟥 🟩 See every Hub change in main.py, queries.py and enforcement_api.py](hub/CHANGES.md)
+**Start here.** Follow the numbered steps below. [🟩 View only the new and updated code](CHANGES.md) if you want to review changes.
 
-**[Original files vs current version, including six Laravel diffs](docs/WHAT_CHANGED.md)** · [Audit trail](docs/AUDIT_TRAIL.md) · [Hub action mapping](docs/HUB_API_REQUIREMENTS.md) · [Database reference](database/enforcement_pgsql/README.md)
+| Folder | Destination | What to use |
+|---|---|---|
+| [database/enforcement_pgsql](database/enforcement_pgsql) | Najib’s Ubuntu VM | Steps 1–8. Use the SQL and backup scripts in the order shown. |
+| [ws2-kit/host-api](ws2-kit/host-api) | Windows Hub laptop | Step 9. Overwrite main.py and queries.py together. |
+| [web](web) | Laravel server | Step 10. Merge the listed paths into the outer web project. |
+
+Everyone coordinates steps 11–13. The two Markdown files are for reading only.
 
 ## Before starting
 
 This is the upgrade for Najib’s **existing** roadsafe_enforcement database. Your screenshots show PostgreSQL 18 on Ubuntu, six public tables owned by postgres and CRUD privileges for roadsafe_najib. Keep those owners and the existing API login. Leave connection_test alone. Check current installation state in step 2 even if you already pulled the files.
-
-| Where | Who and what |
-|---|---|
-| Ubuntu VM | Najib runs 1–8 and the database checks in 11–13. |
-| Windows Hub laptop | Hub maintainer prepares three Python files in 9. |
-| Existing Laravel project | Website maintainer merges nine paths in 10. Both maintainers switch together in 11. |
 
 A police form goes through Laravel → HubApiService → FastAPI pg action → PostgreSQL CALL → table change → audit trigger. GitHub stores the upgrade files. A push never installs them on any of these machines.
 
@@ -20,7 +20,7 @@ A police form goes through Laravel → HubApiService → FastAPI pg action → P
 
 Step-by-step guide for an existing PostgreSQL database on an Ubuntu VirtualBox VM. The automatic backup runs **once daily at 12:00 AM Malaysia time**. There is no weekly job. Keep the latest seven successful daily archives. Manual archives remain until you remove them.
 
-This repository adds database objects to the six existing enforcement tables. It includes a Hub adapter and selected Laravel files. Keep the original projects. Pushing these files does not install anything on the VM. See the [technical notes and test results](database/enforcement_pgsql/README.md) for integration requirements and recovery limits.
+This repository adds database objects to the six existing enforcement tables. It includes a Hub adapter and selected Laravel files. Keep the original projects. Pushing these files does not install anything on the VM.
 
 ### Existing installations
 
@@ -58,7 +58,7 @@ cd "$HOME/roadsafe_v2/database/enforcement_pgsql"
 ls -1
 ```
 
-For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–12, check_triggers.sql, two shell scripts, two systemd files and README.md.
+For a private repository, use an authorized GitHub account. You can also sign in to GitHub in Ubuntu, choose **Code → Download ZIP**, extract it in Downloads and open the extracted database/enforcement_pgsql directory in Terminal. You should see install.sql, files 04–12, check_triggers.sql, two shell scripts, two systemd files.
 
 ## 2. Check the database before making changes
 Use a test VM clone first. Keep its network isolated from production. These instructions assume a local default PostgreSQL cluster with peer authentication, a standard public schema and a working sudo account.
@@ -198,24 +198,44 @@ Look for **Verified archive** and matching .dump and .sha256 files. File names u
 
 ## 9. Prepare the Hub on Windows
 
-Download this repository and place its hub directory beside the original host-api folder inside a private test copy of ws2-kit. Open PowerShell in ws2-kit. Use Python 3.10+ or the team's Python launcher. Run
+Use the same ws2-kit folder that contains your existing host-api. Keep its .env, requirements, launcher, virtual environment and the rest of the kit. No generator or additional Python module is needed.
 
-    python hub/prepare.py host-api prepared-db5
+1. Download or pull roadsafe_v2 on the Hub laptop. The two complete replacements are [main.py](ws2-kit/host-api/main.py) and [queries.py](ws2-kit/host-api/queries.py).
+2. Stop the Hub. Open PowerShell in **the team's original ws2-kit**. Paste the following block and enter the path to the downloaded roadsafe_v2 folder when asked. It backs up the current pair and checks the installed files against the reviewed ZIP. If someone edited them since the ZIP, merge their edits before overwriting.
 
-The generator checks the reviewed versions of main.py and queries.py before generating any replacements. It normalizes line endings. It does not load .env or contact a database. If a hash differs, stop and compare with the teammate's newer files. Use a fresh destination for each run.
+```powershell
+$repo = Read-Host 'Full path to roadsafe_v2'
+$source = Join-Path $repo 'ws2-kit/host-api'
+$files = 'main.py','queries.py'
+$backup = Join-Path $PWD ('host-api-backup-' + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Path $backup -ErrorAction Stop
+foreach ($file in $files) {
+    Copy-Item "host-api/$file" $backup -ErrorAction Stop
+    if (!(Test-Path "$source/$file")) { throw "Missing $source/$file" }
+}
+$expected = @{
+    'main.py' = '845f7395828b7df96dffa3bb271a4f189c35be3b9a7a837cd5b97894ca2af23e'
+    'queries.py' = 'f2069cf24faf1fb5453a293f99d1eedb8a6348a8004920dfac765d74cac5aaf2'
+}
+foreach ($file in $files) {
+    $text = [IO.File]::ReadAllText((Resolve-Path "host-api/$file").Path).Replace("`r`n","`n")
+    $hash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($text))
+    $digest = [BitConverter]::ToString($hash).Replace('-','')
+    if ($digest -ne $expected[$file]) { throw "Review $file before overwriting" }
+}
+```
 
-Inspect prepared-db5. It should contain main.py, queries.py and enforcement_api.py. Keep copies of the original two files outside the repository.
+3. Only if both checks passed, run this second block in the same window. If either copy fails, restore both from $backup before restarting.
 
-In PowerShell compare the files before copying. Git returns 1 for differences.
+```powershell
+foreach ($file in $files) {
+    Copy-Item "$source/$file" "host-api/$file" -Force -ErrorAction Stop
+    if ((Get-FileHash "$source/$file").Hash -ne (Get-FileHash "host-api/$file").Hash) { throw "Check $file" }
+}
+Select-String -Path host-api/queries.py -Pattern 'CALL public.sp_'
+```
 
-    git diff --no-index host-api/main.py prepared-db5/main.py
-    git diff --no-index host-api/queries.py prepared-db5/queries.py
-
-Keep the Hub stopped during replacement. From ws2-kit run
-
-    Copy-Item prepared-db5/*.py host-api/
-
-Keep the existing Python environment and private host-api/.env. Check PG_TYPE=postgresql, PG_HOST points to the intended VM, PG_PORT=5432, PG_NAME=roadsafe_enforcement and PG_USER=roadsafe_najib. Leave pg2 and mssql alone. Do not start accepting requests yet.
+Expect eight CALL statements. Keep the Hub stopped until step 11. Keep the existing Python environment and private host-api/.env. Check PG_TYPE=postgresql, PG_HOST points to the intended VM, PG_PORT=5432, PG_NAME=roadsafe_enforcement and PG_USER=roadsafe_najib. Leave pg2 and mssql alone. Do not start accepting requests yet.
 
 ## 10. Merge the Laravel files
 
@@ -235,7 +255,7 @@ Keep the existing Python environment and private host-api/.env. Check PG_TYPE=po
 | resources/views/it/backups.blade.php | Explains the exception before restore |
 | tests/Feature/EnforcementHubTest.php | Simulates Hub transport for both formats |
 
-The repository web folder is a partial update. Do not replace the whole project. Keep existing routes, dependencies, storage and private configuration. From the roadsafe_v2 root, the optional command `php checks/enforcement.php` should print PASS. The checks folder has no installation step.
+The repository web folder is a partial update. Do not replace the whole project. Keep existing routes, dependencies, storage and private configuration.
 
 ## 11. Switch both services together
 
@@ -257,7 +277,7 @@ php artisan test --filter=EnforcementHubTest
 2. Start the patrol. Try a duplicate assignment, replace the leader, remove the new leader and verify one leader remains. Try to remove the final officer and confirm refusal.
 3. Record a patrol violation and a case violation. Add evidence and a warning. Reload the details and verify the file opens.
 4. Run 09_manual_audit.sql under the administrator account. Compare the DB login, actor and operations with the website. The actor is the officer making the request, not necessarily the crew member being edited.
-5. Check the Hub's pg action definitions in enforcement_api.py for CALL public.sp_ statements. Confirm the separate IT audit page still works. Take a fresh database backup after deployment.
+5. Check the Hub's pg action definitions in queries.py for CALL public.sp_ statements. Confirm the separate IT audit page still works. Take a fresh database backup after deployment.
 
 If a response is uncertain, inspect the records before retrying. The separate case database can already have a person or vehicle committed. The filesystem can contain an upload without a matching evidence row.
 
@@ -278,4 +298,23 @@ For a later recovery, stop writes and preserve the current state. In step 3 use 
 
 ### Validation scope
 
-FastAPI TestClient exercised the generated files against isolated PostgreSQL 17.12 with repository sample data, admin-owned tables and the existing-style roadsafe_najib login. All eight actions, five read queries, rejected missing API key and actor, stale status, duplicate member, leader handover, missing and final officer passed. Thirteen audit events carried the synthetic actor in one test run. The live team network, Laravel browser workflow and other members' live databases were not tested.
+FastAPI TestClient exercised the two replacement files against isolated PostgreSQL 17.12 with repository sample data, admin-owned tables and the existing-style roadsafe_najib login. All eight actions, five read queries, rejected missing API key and actor, stale status, duplicate member, leader handover, missing and final officer passed. Thirteen audit events carried the synthetic actor in one test run. The live team network, Laravel browser workflow and other members' live databases were not tested.
+
+## Audit reference
+
+
+### Website
+The shared Laravel project calls Audit::log explicitly. For example, web/app/Http/Controllers/Police/ViolationController.php records successful violation and outcome actions. In the original project, web/app/Support/Audit.php inserts the action, module, record ID, details, user ID, IP and timestamp into AUDIT_LOG on the users MySQL connection. A failed insert produces a warning and does not undo the business operation. The IT SystemController reads that same table. No enforcement trigger is required for that page. The reviewed PatrolController contains no direct Audit::log calls.
+
+### Enforcement database
+In DBeaver, expand roadsafe_enforcement → Schemas → public → Tables → traffic_violation → Triggers. Refresh after installation. Event Triggers concerns database definition events such as creating tables.
+
+From the updated database/enforcement_pgsql folder, run this read-only check before installing and again afterward.
+
+    sudo -u postgres psql -X -P pager=off -d roadsafe_enforcement < check_triggers.sql
+
+Zero rows means there are no user-defined triggers on these six public tables. PostgreSQL internal constraint triggers are excluded. If an existing trigger already audits the same events, review it before installing to avoid duplicate records.
+
+After installation expect six enabled trg_audit_* triggers. They record each committed row change, including direct SQL, in public.enforcement_audit_log. No historical changes are imported. Script 08 rolls back its examples. Run 09 as administrator for committed changes. The IT page does not combine the two logs.
+
+The database login identifies the connection. The actor field is application-supplied and can be empty for direct writes. IP addresses can identify the Hub machine. A trigger firing alone cannot prove a procedure ran. Treat before_row and after_row as sensitive.
