@@ -1,11 +1,606 @@
 # RoadSafe • Code review
 
+[Enforcement and violations](#enforcement-and-violations) · [Enforcement Planning](#enforcement-planning)
+
+## Enforcement and violations
+
+**OLD** [2a0d5fe](https://github.com/njbnzm/roadsafe_v2/tree/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a) · **NEW** [ebf6900](https://github.com/njbnzm/roadsafe_v2/tree/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a...ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea)
+
+- 🟨 **Enforcement list** groups date and time under Road. Planned by, Type, Status and Open follow.
+- 🟨 **Activity details** stacks type, road and activity ID at left and shows the schedule at right. Status, Location, Team and Violations recorded have yellow headers. Location and Team share a row above the violation list.
+- 🟥 **Removed from display** activity IDs in the list, repeated activity types in Status, member IDs, violation IDs and plate numbers. Links still use the underlying keys.
+- 🟩 **Record a violation** uses Role and adds Passenger. None disables the plate and model for passengers and pedestrians. Drivers and riders still require a plate.
+- 🟨 **Traffic violations** shows Offender, Violation, Date, Found during and Outcome. Offence, Found during and Outcome default to All. Found during distinguishes accident cases, patrols, roadblocks and speed traps.
+
+**Deployment** — Merge the five Laravel files below into the full site, then run `npm run build` in `web`. Update the Hub's `queries.py` and restart the Hub for the explicit activity type. Older Hubs use the activity name prefix. The existing Hub query returns the latest 50 rows before filtering. No database migration is included.
+
+The three views were absent from this module package. Their OLD lines below refer to [the full site at f41215d](https://github.com/weixiang44/road_safeW2/tree/f41215d). Controller and Hub comparisons use this branch's previous commit.
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [web/app/Http/Controllers/Police/PatrolController.php](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php) | 8 | 8 |
+| [web/app/Http/Controllers/Police/ViolationController.php](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php) | 7 | 14 |
+| [web/resources/views/police/patrols/index.blade.php](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/index.blade.php) | 7 | 12 |
+| [web/resources/views/police/patrols/show.blade.php](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php) | 111 | 143 |
+| [web/resources/views/police/violations/index.blade.php](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php) | 14 | 16 |
+| [ws2-kit/host-api/queries.py](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/ws2-kit/host-api/queries.py) | 0 | 1 |
+
+<details>
+<summary>🟨 Updated · web/app/Http/Controllers/Police/PatrolController.php · −8 / +8</summary>
+
+🟨 Changed · [OLD 153–153](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L153-L153) · [NEW 153–153](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L153-L153)
+
+```diff
+- OLD  153 |                     'crew' => 'Every crew member must be an active traffic police officer.',
++ NEW  153 |                     'crew' => 'Every team member must be an active traffic police officer.',
+```
+
+🟨 Changed · [OLD 186–186](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L186-L186) · [NEW 186–186](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L186-L186)
+
+```diff
+- OLD  186 |             ->with('success', "{$activityId} planned. The crew can see it on their dashboard.");
++ NEW  186 |             ->with('success', "{$activityId} planned. The team can see it on their dashboard.");
+```
+
+🟨 Changed · [OLD 328–328](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L328-L328) · [NEW 328–328](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L328-L328)
+
+```diff
+- OLD  328 |                 'traffic_police_id' => 'The officer is already in the crew or the activity no longer exists.',
++ NEW  328 |                 'traffic_police_id' => 'The officer is already in the team or the activity no longer exists.',
+```
+
+🟨 Changed · [OLD 334–334](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L334-L334) · [NEW 334–334](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L334-L334)
+
+```diff
+- OLD  334 |         return back()->with('error', 'Adding the officer could not be confirmed. Reload the crew list before retrying.');
++ NEW  334 |         return back()->with('error', 'Adding the officer could not be confirmed. Reload the team list before retrying.');
+```
+
+🟨 Changed · [OLD 337–337](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L337-L337) · [NEW 337–337](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L337-L337)
+
+```diff
+- OLD  337 |     return back()->with('success', "{$officer->full_name} joined the crew as {$data['role']}.");
++ NEW  337 |     return back()->with('success', "{$officer->full_name} joined the team as {$data['role']}.");
+```
+
+🟨 Changed · [OLD 359–359](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L359-L359) · [NEW 359–359](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L359-L359)
+
+```diff
+- OLD  359 |             'Removal could not be confirmed. Reload the crew list before retrying.'
++ NEW  359 |             'Removal could not be confirmed. Reload the team list before retrying.'
+```
+
+🟨 Changed · [OLD 364–364](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L364-L364) · [NEW 364–364](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L364-L364)
+
+```diff
+- OLD  364 |         'removed' => back()->with('success', 'Officer removed from the crew.'),
++ NEW  364 |         'removed' => back()->with('success', 'Officer removed from the team.'),
+```
+
+🟨 Changed · [OLD 366–366](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/PatrolController.php#L366-L366) · [NEW 366–366](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/PatrolController.php#L366-L366)
+
+```diff
+- OLD  366 |         'not_found' => back()->with('error', 'That officer is no longer on this crew.'),
++ NEW  366 |         'not_found' => back()->with('error', 'That officer is no longer on this team.'),
+```
+
+</details>
+
+<details>
+<summary>🟨 Updated · web/app/Http/Controllers/Police/ViolationController.php · −7 / +14</summary>
+
+🟨 Changed · [OLD 44–44](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/ViolationController.php#L44-L44) · [NEW 44–44](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L44-L44)
+
+```diff
+- OLD   44 |     $source = in_array($request->query('source'), ['patrol', 'case'], true)
++ NEW   44 |     $source = in_array($request->query('source'), ['case', 'patrol', 'roadblock', 'speedtrap'], true)
+```
+
+🟨 Changed · [OLD 80–82](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/ViolationController.php#L80-L82) · [NEW 80–80](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L80-L80)
+
+```diff
+- OLD   80 |         if ($source === 'patrol') {
+- OLD   81 |             $violations = $violations->filter(fn ($v) => ! empty($v->activity_id));
+- OLD   82 |         } elseif ($source === 'case') {
++ NEW   80 |         if ($source === 'case') {
+```
+
+🟩 Added · [NEW 82–89](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L82-L89)
+
+```diff
++ NEW   82 |         } elseif ($source) {
++ NEW   83 |             $violations = $violations->filter(function ($v) use ($source) {
++ NEW   84 |                 // Older Hub versions only return the "Type, Road" display name.
++ NEW   85 |                 $activityType = $v->activity_type ?? Str::before((string) $v->activity_name, ',');
++ NEW   86 |
++ NEW   87 |                 return ! empty($v->activity_id)
++ NEW   88 |                     && strtolower(str_replace(' ', '', $activityType)) === $source;
++ NEW   89 |             });
+```
+
+🟨 Changed · [OLD 283–283](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/ViolationController.php#L283-L283) · [NEW 289–289](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L289-L289)
+
+```diff
+- OLD  283 |         'person_role' => ['required', Rule::in(['Driver', 'Rider', 'Pedestrian'])],
++ NEW  289 |         'person_role' => ['required', Rule::in(['Driver', 'Rider', 'Passenger', 'Pedestrian'])],
+```
+
+🟨 Changed · [OLD 286–286](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/ViolationController.php#L286-L286) · [NEW 292–292](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L292-L292)
+
+```diff
+- OLD  286 |             Rule::requiredIf($request->input('person_role') !== 'Pedestrian'),
++ NEW  292 |             Rule::requiredIf(in_array($request->input('person_role'), ['Driver', 'Rider'], true)),
+```
+
+🟨 Changed · [OLD 290–290](https://github.com/njbnzm/roadsafe_v2/blob/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a/web/app/Http/Controllers/Police/ViolationController.php#L290-L290) · [NEW 296–296](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L296-L296)
+
+```diff
+- OLD  290 |             Rule::requiredIf($newVehicle),
++ NEW  296 |             Rule::requiredIf($plate !== '' && ($newVehicle || $request->has('vehicle_type_id'))),
+```
+
+🟩 Added · [NEW 314–314](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/app/Http/Controllers/Police/ViolationController.php#L314-L314)
+
+```diff
++ NEW  314 |         'vehicle_type_id.required' => 'Choose a vehicle type for this plate.',
+```
+
+</details>
+
+<details>
+<summary>🟩 Added to module · web/resources/views/police/patrols/index.blade.php · −7 / +12</summary>
+
+🟨 Changed · [OLD 37–37](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/index.blade.php#L37-L37) · [NEW 37–37](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/index.blade.php#L37-L37)
+
+```diff
+- OLD   37 |                     <thead><tr><th scope="col">Activity</th><th scope="col">Type</th><th scope="col">When</th><th scope="col">Planned by</th><th scope="col">Violations</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
++ NEW   37 |                     <thead><tr><th scope="col">Road</th><th scope="col">Planned by</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+```
+
+🟨 Changed · [OLD 42–43](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/index.blade.php#L42-L43) · [NEW 42–51](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/index.blade.php#L42-L51)
+
+```diff
+- OLD   42 |                             <td><span class="id">{{ $p->activity_id }}</span>
+- OLD   43 |                                 <span class="block min-w-48 font-semibold">{{ $p->activity_name }}</span></td>
++ NEW   42 |                             <td class="min-w-48">
++ NEW   43 |                                 <span class="block font-semibold">{{ Str::after($p->activity_name, $p->activity_type.', ') }}</span>
++ NEW   44 |                                 <span class="mt-1 flex items-center gap-1 text-xs text-rs-muted">
++ NEW   45 |                                     <x-lucide-calendar class="size-4" aria-hidden="true" />{{ $start->format('j M Y') }}
++ NEW   46 |                                 </span>
++ NEW   47 |                                 <span class="mt-1 flex items-center gap-1 text-xs text-rs-muted">
++ NEW   48 |                                     <x-lucide-clock class="size-4" aria-hidden="true" />{{ $start->format('g:i a') }} – {{ Carbon::parse($p->end_time)->format('g:i a') }}
++ NEW   49 |                                 </span>
++ NEW   50 |                             </td>
++ NEW   51 |                             <td class="min-w-36">{{ $planners[$p->assigned_by_traffic_police_id] ?? 'Unknown officer' }}</td>
+```
+
+🟥 Removed · [OLD 45–47](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/index.blade.php#L45-L47)
+
+```diff
+- OLD   45 |                             <td class="whitespace-nowrap">{{ $start->format('D j M Y') }}<span class="block text-xs text-rs-muted">{{ $start->format('g:i a') }} to {{ Carbon::parse($p->end_time)->format('g:i a') }}</span></td>
+- OLD   46 |                             <td class="min-w-36">{{ $planners[$p->assigned_by_traffic_police_id] ?? $p->assigned_by_traffic_police_id }}</td>
+- OLD   47 |                             <td class="tabular-nums">{{ $p->violations }}</td>
+```
+
+🟨 Changed · [OLD 49–49](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/index.blade.php#L49-L49) · [NEW 54–54](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/index.blade.php#L54-L54)
+
+```diff
+- OLD   49 |                             <td class="text-right"><x-open-button :href="route('police.patrols.show', $p->activity_id)" :label="$p->activity_id" /></td>
++ NEW   54 |                             <td class="text-right"><x-open-button :href="route('police.patrols.show', $p->activity_id)" :label="$p->activity_name" /></td>
+```
+
+</details>
+
+<details>
+<summary>🟩 Added to module · web/resources/views/police/patrols/show.blade.php · −111 / +143</summary>
+
+🟨 Changed · [OLD 8–11](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L8-L11) · [NEW 8–23](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L8-L23)
+
+```diff
+- OLD    8 | <x-layouts.portal :title="$activity->activity_id" :heading="$activity->activity_name"
+- OLD    9 |                   :subheading="$activity->activity_id.' · '.$start->format('D j M Y, g:i a').' to '.$end->format('g:i a')">
+- OLD   10 |     <nav aria-label="Breadcrumb" class="-mt-1 mb-2 text-sm"><a href="{{ route('police.patrols.index') }}" class="font-semibold text-rs-blue underline">Enforcement</a>
+- OLD   11 |         <span class="text-rs-muted">/ {{ $activity->activity_id }}</span></nav>
++ NEW    8 | <x-layouts.portal :title="$activity->activity_id">
++ NEW    9 |     <header class="mb-3 flex flex-wrap items-start justify-between gap-3 font-display text-xl font-bold text-rs-navy">
++ NEW   10 |         <h1 class="min-w-0 break-words">
++ NEW   11 |             <span class="block">{{ $activity->activity_type }}</span>
++ NEW   12 |             <span class="block">{{ Str::after($activity->activity_name, $activity->activity_type.', ') }}</span>
++ NEW   13 |             <span class="block">{{ $activity->activity_id }}</span>
++ NEW   14 |         </h1>
++ NEW   15 |         <div class="ml-auto text-right">
++ NEW   16 |             <p>{{ $start->format('D j M Y') }}</p>
++ NEW   17 |             <p>{{ $start->format('g:i a') }} – {{ $end->format($start->isSameDay($end) ? 'g:i a' : 'j M Y, g:i a') }}</p>
++ NEW   18 |         </div>
++ NEW   19 |     </header>
++ NEW   20 |     <nav aria-label="Breadcrumb" class="mb-2 text-sm">
++ NEW   21 |         <a href="{{ route('police.patrols.index') }}" class="font-semibold text-rs-blue underline">Enforcement</a>
++ NEW   22 |         <span class="text-rs-muted">/ Activity details</span>
++ NEW   23 |     </nav>
+```
+
+🟨 Changed · [OLD 13–16](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L13-L16) · [NEW 25–28](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L25-L28)
+
+```diff
+- OLD   13 |     <section class="card mb-4 flex flex-wrap items-center justify-between gap-3 p-4" aria-labelledby="status-heading">
+- OLD   14 |         <div>
+- OLD   15 |             <h2 id="status-heading" class="text-sm font-semibold text-rs-muted">Status</h2>
+- OLD   16 |             <div class="mt-1.5 flex flex-wrap items-center gap-3">
++ NEW   25 |     <section class="card mb-3 overflow-hidden" aria-labelledby="status-heading">
++ NEW   26 |         <div class="card-head border-rs-navy bg-rs-amber text-rs-navy"><h2 id="status-heading">Status</h2></div>
++ NEW   27 |         <div class="flex flex-wrap items-center justify-between gap-3 p-4">
++ NEW   28 |             <div class="flex flex-wrap items-center gap-3">
+```
+
+🟨 Changed · [OLD 18–18](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L18-L18) · [NEW 30–30](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L30-L30)
+
+```diff
+- OLD   18 |                 <span class="text-sm text-rs-muted">{{ $activity->activity_type }} · planned by {{ $names[$activity->assigned_by_traffic_police_id] ?? $activity->assigned_by_traffic_police_id }}</span>
++ NEW   30 |                 <span class="text-sm text-rs-muted">Planned by {{ $names[$activity->assigned_by_traffic_police_id] ?? 'Unknown officer' }}</span>
+```
+
+🟩 Added · [NEW 32–47](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L32-L47)
+
+```diff
++ NEW   32 |             @if ($next)
++ NEW   33 |                 <div class="flex flex-wrap gap-3">
++ NEW   34 |                     @foreach ($next as $status)
++ NEW   35 |                         @php([$label, $class, $icon] = $statusButtons[$status])
++ NEW   36 |                         @if ($status === 'Cancelled')
++ NEW   37 |                             <button type="button" class="btn {{ $class }}" data-dialog-open="cancel-dialog"><x-dynamic-component :component="'lucide-'.$icon" aria-hidden="true" />{{ $label }}</button>
++ NEW   38 |                         @else
++ NEW   39 |                             <form method="POST" action="{{ route('police.patrols.status', $activity->activity_id) }}" data-submitting="Saving...">
++ NEW   40 |                                 @csrf
++ NEW   41 |                                 <input type="hidden" name="status" value="{{ $status }}">
++ NEW   42 |                                 <button type="submit" class="btn {{ $class }}"><x-dynamic-component :component="'lucide-'.$icon" aria-hidden="true" /><span data-label>{{ $label }}</span></button>
++ NEW   43 |                             </form>
++ NEW   44 |                         @endif
++ NEW   45 |                     @endforeach
++ NEW   46 |                 </div>
++ NEW   47 |             @endif
+```
+
+🟨 Changed · [OLD 21–33](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L21-L33) · [NEW 49–76](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L49-L76)
+
+```diff
+- OLD   21 |         @if ($next)
+- OLD   22 |             <div class="flex flex-wrap gap-3">
+- OLD   23 |                 @foreach ($next as $status)
+- OLD   24 |                     @php([$label, $class, $icon] = $statusButtons[$status])
+- OLD   25 |                     @if ($status === 'Cancelled')
+- OLD   26 |                         <button type="button" class="btn {{ $class }}" data-dialog-open="cancel-dialog"><x-dynamic-component :component="'lucide-'.$icon" aria-hidden="true" />{{ $label }}</button>
+- OLD   27 |                     @else
+- OLD   28 |                         <form method="POST" action="{{ route('police.patrols.status', $activity->activity_id) }}" data-submitting="Saving...">
+- OLD   29 |                             @csrf
+- OLD   30 |                             <input type="hidden" name="status" value="{{ $status }}">
+- OLD   31 |                             <button type="submit" class="btn {{ $class }}"><x-dynamic-component :component="'lucide-'.$icon" aria-hidden="true" /><span data-label>{{ $label }}</span></button>
+- OLD   32 |                         </form>
+- OLD   33 |                     @endif
++ NEW   49 |     </section>
++ NEW   50 |
++ NEW   51 |     <div class="mb-3 grid gap-3 lg:grid-cols-2">
++ NEW   52 |         <section class="card overflow-hidden" aria-labelledby="where-heading">
++ NEW   53 |             <div class="card-head border-rs-navy bg-rs-amber text-rs-navy"><h2 id="where-heading">Location</h2></div>
++ NEW   54 |             <div data-point-map data-lat="{{ $activity->latitude }}" data-lng="{{ $activity->longitude }}" class="h-56" role="region"
++ NEW   55 |                  aria-label="Map pin for {{ $activity->activity_name }}"></div>
++ NEW   56 |             @if ($activity->description)
++ NEW   57 |                 <div class="p-4 text-sm"><p class="font-semibold">Descriptions</p><p class="mt-1 whitespace-pre-line">{{ $activity->description }}</p></div>
++ NEW   58 |             @endif
++ NEW   59 |         </section>
++ NEW   60 |
++ NEW   61 |         <section class="card overflow-hidden" aria-labelledby="crew-heading">
++ NEW   62 |             <div class="card-head border-rs-navy bg-rs-amber text-rs-navy"><h2 id="crew-heading">Team</h2></div>
++ NEW   63 |             <ul class="px-3">
++ NEW   64 |                 @foreach ($crew as $member)
++ NEW   65 |                     <li class="flex items-center justify-between gap-2 border-t border-rs-line py-2 first:border-t-0">
++ NEW   66 |                         <div>
++ NEW   67 |                             <p class="font-semibold">{{ $names[$member->traffic_police_id] ?? 'Unknown officer' }}</p>
++ NEW   68 |                             <p class="text-sm text-rs-muted">{{ $member->role }}</p>
++ NEW   69 |                         </div>
++ NEW   70 |                         @if (in_array($activity->status, ['Planned', 'Ongoing'], true) && $crew->count() > 1)
++ NEW   71 |                             <form method="POST" action="{{ route('police.patrols.crew.remove', [$activity->activity_id, $member->traffic_police_id]) }}">
++ NEW   72 |                                 @csrf @method('DELETE')
++ NEW   73 |                                 <button type="submit" class="btn btn-outline btn-sm">Remove<span class="sr-only"> {{ $names[$member->traffic_police_id] ?? 'Unknown officer' }}</span></button>
++ NEW   74 |                             </form>
++ NEW   75 |                         @endif
++ NEW   76 |                     </li>
+```
+
+🟩 Added · [NEW 78–130](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L78-L130)
+
+```diff
++ NEW   78 |             </ul>
++ NEW   79 |             @if (in_array($activity->status, ['Planned', 'Ongoing'], true) && $available->isNotEmpty())
++ NEW   80 |                 <form method="POST" action="{{ route('police.patrols.crew', $activity->activity_id) }}" class="grid gap-3 border-t border-rs-line p-4" data-submitting="Adding...">
++ NEW   81 |                     @csrf
++ NEW   82 |                     <div class="field">
++ NEW   83 |                         <label for="traffic_police_id">Add an officer</label>
++ NEW   84 |                         <select id="traffic_police_id" name="traffic_police_id" class="input" @error('traffic_police_id', 'crew') aria-invalid="true" aria-describedby="crew-error" @enderror>
++ NEW   85 |                             @foreach ($available as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
++ NEW   86 |                         </select>
++ NEW   87 |                         @error('traffic_police_id', 'crew') <p id="crew-error" class="field-error">{{ $message }}</p> @enderror
++ NEW   88 |                     </div>
++ NEW   89 |                     <div class="field">
++ NEW   90 |                         <label for="crew-role">Role</label>
++ NEW   91 |                         <select id="crew-role" name="role" class="input">
++ NEW   92 |                             <option value="Officer">Officer</option>
++ NEW   93 |                             <option value="Team leader">Team leader (replaces the current leader)</option>
++ NEW   94 |                         </select>
++ NEW   95 |                     </div>
++ NEW   96 |                     <div><button type="submit" class="btn btn-outline"><span data-label>Add to team</span></button></div>
++ NEW   97 |                 </form>
++ NEW   98 |             @endif
++ NEW   99 |         </section>
++ NEW  100 |     </div>
++ NEW  101 |
++ NEW  102 |     <section class="card min-w-0 overflow-hidden" aria-labelledby="violations-heading">
++ NEW  103 |         <div class="card-head border-rs-navy bg-rs-amber text-rs-navy">
++ NEW  104 |             <h2 id="violations-heading">Violations recorded</h2>
++ NEW  105 |             @if ($canRecord)
++ NEW  106 |                 <button type="button" class="btn btn-primary btn-sm" data-dialog-open="violation-dialog"><x-lucide-ticket aria-hidden="true" />Record a violation</button>
++ NEW  107 |             @endif
++ NEW  108 |         </div>
++ NEW  109 |         @if (! $canRecord && $violations->isEmpty())
++ NEW  110 |             <p class="p-3 text-sm text-rs-muted">
++ NEW  111 |                 {{ $activity->status === 'Planned' ? 'Start the activity on the day to record violations here.' : 'This activity was cancelled.' }}
++ NEW  112 |             </p>
++ NEW  113 |         @elseif ($violations->isEmpty())
++ NEW  114 |             <p class="p-3 text-sm text-rs-muted">No violations recorded yet.</p>
++ NEW  115 |         @else
++ NEW  116 |             <div class="table-wrap">
++ NEW  117 |                 <table class="data-table">
++ NEW  118 |                     <thead><tr><th scope="col">Violation</th><th scope="col">Offender</th><th scope="col">Time</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
++ NEW  119 |                     <tbody>
++ NEW  120 |                     @foreach ($violations as $v)
++ NEW  121 |                         <tr>
++ NEW  122 |                             <td><span class="block min-w-40">{{ $v->violation_name }}</span></td>
++ NEW  123 |                             <td class="min-w-36">{{ $v->offender_name }}</td>
++ NEW  124 |                             <td class="whitespace-nowrap">{{ Carbon::parse($v->violation_date)->format('g:i a') }}</td>
++ NEW  125 |                             <td>@if ($v->outcome_type){{ $v->outcome_type }}@else<span class="text-rs-muted">Not recorded</span>@endif</td>
++ NEW  126 |                             <td class="text-right"><a href="{{ route('police.violations.show', $v->violation_id) }}" class="btn btn-outline btn-sm">Open<span class="sr-only"> {{ $v->violation_name }} · {{ $v->offender_name }}</span></a></td>
++ NEW  127 |                         </tr>
++ NEW  128 |                     @endforeach
++ NEW  129 |                     </tbody>
++ NEW  130 |                 </table>
+```
+
+🟥 Removed · [OLD 38–123](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L38-L123)
+
+```diff
+- OLD   38 |
+- OLD   39 |     <div class="grid gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+- OLD   40 |         <section class="card min-w-0 self-start" aria-labelledby="violations-heading">
+- OLD   41 |             <div class="card-head">
+- OLD   42 |                 <h2 id="violations-heading">Violations recorded</h2>
+- OLD   43 |                 @if ($canRecord)
+- OLD   44 |                     <button type="button" class="btn btn-primary btn-sm" data-dialog-open="violation-dialog"><x-lucide-ticket aria-hidden="true" />Record a violation</button>
+- OLD   45 |                 @endif
+- OLD   46 |             </div>
+- OLD   47 |             @if (! $canRecord && $violations->isEmpty())
+- OLD   48 |                 <p class="p-3 text-sm text-rs-muted">
+- OLD   49 |                     {{ $activity->status === 'Planned' ? 'Start the activity on the day to record violations here.' : 'This activity was cancelled.' }}
+- OLD   50 |                 </p>
+- OLD   51 |             @elseif ($violations->isEmpty())
+- OLD   52 |                 <p class="p-3 text-sm text-rs-muted">No violations recorded yet.</p>
+- OLD   53 |             @else
+- OLD   54 |                 <div class="table-wrap">
+- OLD   55 |                     <table class="data-table">
+- OLD   56 |                         <thead><tr><th scope="col">Violation</th><th scope="col">Offender</th><th scope="col">Time</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+- OLD   57 |                         <tbody>
+- OLD   58 |                         @foreach ($violations as $v)
+- OLD   59 |                             <tr>
+- OLD   60 |                                 <td><span class="id">{{ $v->violation_id }}</span><span class="block min-w-40">{{ $v->violation_name }}</span></td>
+- OLD   61 |                                 <td class="min-w-36">{{ $v->offender_name }}@if ($v->vehicle_plate)<span class="block text-xs text-rs-muted">{{ $v->vehicle_plate }}</span>@endif</td>
+- OLD   62 |                                 <td class="whitespace-nowrap">{{ Carbon::parse($v->violation_date)->format('g:i a') }}</td>
+- OLD   63 |                                 <td>@if ($v->outcome_type){{ $v->outcome_type }}@else<span class="text-rs-muted">Not recorded</span>@endif</td>
+- OLD   64 |                                 <td class="text-right"><a href="{{ route('police.violations.show', $v->violation_id) }}" class="btn btn-outline btn-sm">Open<span class="sr-only"> {{ $v->violation_id }}</span></a></td>
+- OLD   65 |                             </tr>
+- OLD   66 |                         @endforeach
+- OLD   67 |                         </tbody>
+- OLD   68 |                     </table>
+- OLD   69 |                 </div>
+- OLD   70 |             @endif
+- OLD   71 |         </section>
+- OLD   72 |
+- OLD   73 |         <div class="grid content-start gap-3">
+- OLD   74 |             <section class="card overflow-hidden" aria-labelledby="where-heading">
+- OLD   75 |                 <div class="card-head"><h2 id="where-heading">Location</h2></div>
+- OLD   76 |                 <div data-point-map data-lat="{{ $activity->latitude }}" data-lng="{{ $activity->longitude }}" class="h-56" role="region"
+- OLD   77 |                      aria-label="Map pin for {{ $activity->activity_name }}"></div>
+- OLD   78 |                 @if ($activity->description)
+- OLD   79 |                     <div class="p-4 text-sm"><p class="font-semibold">Briefing notes</p><p class="mt-1 whitespace-pre-line">{{ $activity->description }}</p></div>
+- OLD   80 |                 @endif
+- OLD   81 |             </section>
+- OLD   82 |
+- OLD   83 |             <section class="card" aria-labelledby="crew-heading">
+- OLD   84 |                 <div class="card-head"><h2 id="crew-heading">Crew</h2></div>
+- OLD   85 |                 <ul class="px-3">
+- OLD   86 |                     @foreach ($crew as $member)
+- OLD   87 |                         <li class="flex items-center justify-between gap-2 border-t border-rs-line py-2 first:border-t-0">
+- OLD   88 |                             <div>
+- OLD   89 |                                 <p class="font-semibold">{{ $names[$member->traffic_police_id] ?? $member->traffic_police_id }}</p>
+- OLD   90 |                                 <p class="text-sm text-rs-muted">{{ $member->role }} · {{ $member->traffic_police_id }}</p>
+- OLD   91 |                             </div>
+- OLD   92 |                             @if (in_array($activity->status, ['Planned', 'Ongoing'], true) && $crew->count() > 1)
+- OLD   93 |                                 <form method="POST" action="{{ route('police.patrols.crew.remove', [$activity->activity_id, $member->traffic_police_id]) }}">
+- OLD   94 |                                     @csrf @method('DELETE')
+- OLD   95 |                                     <button type="submit" class="btn btn-outline btn-sm">Remove<span class="sr-only"> {{ $names[$member->traffic_police_id] ?? $member->traffic_police_id }}</span></button>
+- OLD   96 |                                 </form>
+- OLD   97 |                             @endif
+- OLD   98 |                         </li>
+- OLD   99 |                     @endforeach
+- OLD  100 |                 </ul>
+- OLD  101 |                 @if (in_array($activity->status, ['Planned', 'Ongoing'], true) && $available->isNotEmpty())
+- OLD  102 |                     <form method="POST" action="{{ route('police.patrols.crew', $activity->activity_id) }}" class="grid gap-3 border-t border-rs-line p-4" data-submitting="Adding...">
+- OLD  103 |                         @csrf
+- OLD  104 |                         <div class="field">
+- OLD  105 |                             <label for="traffic_police_id">Add an officer</label>
+- OLD  106 |                             <select id="traffic_police_id" name="traffic_police_id" class="input" @error('traffic_police_id', 'crew') aria-invalid="true" aria-describedby="crew-error" @enderror>
+- OLD  107 |                                 @foreach ($available as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+- OLD  108 |                             </select>
+- OLD  109 |                             @error('traffic_police_id', 'crew') <p id="crew-error" class="field-error">{{ $message }}</p> @enderror
+- OLD  110 |                         </div>
+- OLD  111 |                         <div class="field">
+- OLD  112 |                             <label for="crew-role">Role</label>
+- OLD  113 |                             <select id="crew-role" name="role" class="input">
+- OLD  114 |                                 <option value="Officer">Officer</option>
+- OLD  115 |                                 <option value="Team leader">Team leader (replaces the current leader)</option>
+- OLD  116 |                             </select>
+- OLD  117 |                         </div>
+- OLD  118 |                         <div><button type="submit" class="btn btn-outline"><span data-label>Add to crew</span></button></div>
+- OLD  119 |                     </form>
+- OLD  120 |                 @endif
+- OLD  121 |             </section>
+- OLD  122 |         </div>
+- OLD  123 |     </div>
+```
+
+🟨 Changed · [OLD 139–139](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L139-L139) · [NEW 149–149](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L149-L149)
+
+```diff
+- OLD  139 |                         <label for="person_role">Stopped as</label>
++ NEW  149 |                         <label for="person_role">Role</label>
+```
+
+🟨 Changed · [OLD 141–141](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L141-L141) · [NEW 151–151](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L151-L151)
+
+```diff
+- OLD  141 |                             @foreach (['Driver', 'Rider', 'Pedestrian'] as $r)<option value="{{ $r }}" @selected(old('person_role') === $r)>{{ $r }}</option>@endforeach
++ NEW  151 |                             @foreach (['Driver', 'Rider', 'Passenger', 'Pedestrian'] as $r)<option value="{{ $r }}" @selected(old('person_role') === $r)>{{ $r }}</option>@endforeach
+```
+
+🟩 Added · [NEW 171–171](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L171-L171)
+
+```diff
++ NEW  171 |                             <option value="" @selected(old('vehicle_type_id', 'initial') === null)>None</option>
+```
+
+🟩 Added · [NEW 173–173](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L173-L173)
+
+```diff
++ NEW  173 |                         <p class="field-help">For a passenger or pedestrian without a vehicle, select None and leave the plate and model blank.</p>
+```
+
+🟩 Added · [NEW 203–222](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L203-L222)
+
+```diff
++ NEW  203 |         <script>
++ NEW  204 |             (() => {
++ NEW  205 |                 const role = document.getElementById('person_role');
++ NEW  206 |                 const type = document.getElementById('vehicle_type_id');
++ NEW  207 |                 const none = type.querySelector('option[value=""]');
++ NEW  208 |                 function syncVehicle() {
++ NEW  209 |                     none.disabled = ['Driver', 'Rider'].includes(role.value);
++ NEW  210 |                     if (none.disabled && !type.value) type.selectedIndex = 0;
++ NEW  211 |                     for (const id of ['vehicle_plate', 'vehicle_model']) {
++ NEW  212 |                         document.getElementById(id).disabled = !type.value;
++ NEW  213 |                     }
++ NEW  214 |                 }
++ NEW  215 |                 role.addEventListener('change', () => {
++ NEW  216 |                     if (role.value === 'Pedestrian') type.value = '';
++ NEW  217 |                     syncVehicle();
++ NEW  218 |                 });
++ NEW  219 |                 type.addEventListener('change', syncVehicle);
++ NEW  220 |                 syncVehicle();
++ NEW  221 |             })();
++ NEW  222 |         </script>
+```
+
+🟨 Changed · [OLD 198–198](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/patrols/show.blade.php#L198-L198) · [NEW 230–230](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/patrols/show.blade.php#L230-L230)
+
+```diff
+- OLD  198 |                 <p>The crew will see it as cancelled. A cancelled activity cannot be restarted; plan a new one instead.</p>
++ NEW  230 |                 <p>The team will see it as cancelled. A cancelled activity cannot be restarted; plan a new one instead.</p>
+```
+
+</details>
+
+<details>
+<summary>🟩 Added to module · web/resources/views/police/violations/index.blade.php · −14 / +16</summary>
+
+🟨 Changed · [OLD 7–7](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L7-L7) · [NEW 7–7](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L7-L7)
+
+```diff
+- OLD    7 |                 <option value="">All offences</option>
++ NEW    7 |                 <option value="">All</option>
+```
+
+🟩 Added · [NEW 9–18](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L9-L18)
+
+```diff
++ NEW    9 |             </select>
++ NEW   10 |         </div>
++ NEW   11 |         <div class="field min-w-44">
++ NEW   12 |             <label for="source">Found during</label>
++ NEW   13 |             <select id="source" name="source" class="input">
++ NEW   14 |                 <option value="">All</option>
++ NEW   15 |                 <option value="case" @selected($source === 'case')>Accident cases</option>
++ NEW   16 |                 <option value="patrol" @selected($source === 'patrol')>Patrol</option>
++ NEW   17 |                 <option value="roadblock" @selected($source === 'roadblock')>Roadblock</option>
++ NEW   18 |                 <option value="speedtrap" @selected($source === 'speedtrap')>Speedtrap</option>
+```
+
+🟨 Changed · [OLD 14–14](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L14-L14) · [NEW 24–24](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L24-L24)
+
+```diff
+- OLD   14 |                 <option value="">Any outcome</option>
++ NEW   24 |                 <option value="">All</option>
+```
+
+🟥 Removed · [OLD 17–24](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L17-L24)
+
+```diff
+- OLD   17 |             </select>
+- OLD   18 |         </div>
+- OLD   19 |         <div class="field min-w-44">
+- OLD   20 |             <label for="source">Found during</label>
+- OLD   21 |             <select id="source" name="source" class="input">
+- OLD   22 |                 <option value="">Patrols and cases</option>
+- OLD   23 |                 <option value="patrol" @selected($source === 'patrol')>Patrols and roadblocks</option>
+- OLD   24 |                 <option value="case" @selected($source === 'case')>Accident cases</option>
+```
+
+🟨 Changed · [OLD 45–45](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L45-L45) · [NEW 47–47](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L47-L47)
+
+```diff
+- OLD   45 |                     <thead><tr><th scope="col">Violation</th><th scope="col">Offender</th><th scope="col">Date</th><th scope="col">Found during</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
++ NEW   47 |                     <thead><tr><th scope="col">Offender</th><th scope="col">Violation</th><th scope="col">Date</th><th scope="col">Found during</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+```
+
+🟨 Changed · [OLD 49–50](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L49-L50) · [NEW 51–52](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L51-L52)
+
+```diff
+- OLD   49 |                             <td><span class="id">{{ $v->violation_id }}</span><span class="block min-w-40">{{ $v->violation_name }}</span></td>
+- OLD   50 |                             <td class="min-w-40">{{ $v->offender_name }}@if ($v->vehicle_plate)<span class="block text-xs text-rs-muted">{{ $v->vehicle_plate }}</span>@endif</td>
++ NEW   51 |                             <td class="min-w-40">{{ $v->offender_name }}</td>
++ NEW   52 |                             <td><span class="block min-w-40">{{ $v->violation_name }}</span></td>
+```
+
+🟨 Changed · [OLD 60–60](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/index.blade.php#L60-L60) · [NEW 62–62](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/web/resources/views/police/violations/index.blade.php#L62-L62)
+
+```diff
+- OLD   60 |                             <td class="text-right"><a href="{{ route('police.violations.show', $v->violation_id) }}" class="btn btn-outline btn-sm">Open<span class="sr-only"> {{ $v->violation_id }}</span></a></td>
++ NEW   62 |                             <td class="text-right"><a href="{{ route('police.violations.show', $v->violation_id) }}" class="btn btn-outline btn-sm">Open<span class="sr-only"> {{ $v->violation_name }} · {{ $v->offender_name }}</span></a></td>
+```
+
+</details>
+
+<details>
+<summary>🟨 Updated · ws2-kit/host-api/queries.py · −0 / +1</summary>
+
+🟩 Added · [NEW 31–31](https://github.com/njbnzm/roadsafe_v2/blob/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea/ws2-kit/host-api/queries.py#L31-L31)
+
+```diff
++ NEW   31 |             ea.activity_type,
+```
+
+</details>
 
 ## Enforcement Planning
 
 **OLD** [c78ab05](https://github.com/njbnzm/roadsafe_v2/tree/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c) · **NEW** [587ef4b](https://github.com/njbnzm/roadsafe_v2/tree/587ef4b0a50d0999f41f2359010c9020d079e58a) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c...587ef4b0a50d0999f41f2359010c9020d079e58a)
 
-Only the planning Blade file needs replacing in the full Laravel site. Rebuild the site's Tailwind assets with `npm run build`. The Hub, database and shared map script are unchanged.
+For the planning screen alone, replace the planning Blade file in the full Laravel site. Rebuild the site's Tailwind assets with `npm run build`. The planning screen itself requires no Hub changes.
 
 - 🟨 **Moved Confirm plan** to the upper-right page header. It submits the same form and displays Saving... while disabled.
 - 🟨 **Changed** the page title, field labels and confirmation button. Details and Team share the first row. Location and AI Recommendation share the second. Yellow headers have a dividing line.
