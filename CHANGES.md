@@ -4,6 +4,43 @@
 
 ## Enforcement and violations
 
+### Patrol team eligibility
+
+<details>
+<summary>🟨 Updated · PatrolController.php · −4 / +4</summary>
+
+Active Traffic Police and Senior Traffic Police officers are eligible for team selection and validation. The eight Team wording changes remain in place.
+
+🟨 Planning dropdown · [OLD 103](https://github.com/njbnzm/roadsafe_v2/blob/347bbf8/web/app/Http/Controllers/Police/PatrolController.php#L103) · [NEW 103](web/app/Http/Controllers/Police/PatrolController.php#L103)
+
+```diff
+- OLD 103 | ->where('role_id', User::ROLE_POLICE)->where('account_status', 'Active')
++ NEW 103 | ->whereIn('role_id', User::POLICE_ROLES)->where('account_status', 'Active')
+```
+
+🟨 Plan validation · [OLD 147](https://github.com/njbnzm/roadsafe_v2/blob/347bbf8/web/app/Http/Controllers/Police/PatrolController.php#L147) · [NEW 147](web/app/Http/Controllers/Police/PatrolController.php#L147)
+
+```diff
+- OLD 147 | ->where('role_id', User::ROLE_POLICE)
++ NEW 147 | ->whereIn('role_id', User::POLICE_ROLES)
+```
+
+🟨 Available officers on an existing activity · [OLD 218](https://github.com/njbnzm/roadsafe_v2/blob/347bbf8/web/app/Http/Controllers/Police/PatrolController.php#L218) · [NEW 218](web/app/Http/Controllers/Police/PatrolController.php#L218)
+
+```diff
+- OLD 218 | ->where('role_id', User::ROLE_POLICE)->where('account_status', 'Active')
++ NEW 218 | ->whereIn('role_id', User::POLICE_ROLES)->where('account_status', 'Active')
+```
+
+🟨 Add officer validation · [OLD 304](https://github.com/njbnzm/roadsafe_v2/blob/347bbf8/web/app/Http/Controllers/Police/PatrolController.php#L304) · [NEW 304](web/app/Http/Controllers/Police/PatrolController.php#L304)
+
+```diff
+- OLD 304 | ->where('role_id', User::ROLE_POLICE)
++ NEW 304 | ->whereIn('role_id', User::POLICE_ROLES)
+```
+
+</details>
+
 ### Shared VS Code controller merge
 
 <details>
