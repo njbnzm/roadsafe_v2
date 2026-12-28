@@ -4,6 +4,31 @@
 
 ## Enforcement and violations
 
+### Shared VS Code controller merge
+
+<details>
+<summary>🟨 Updated · ViolationController.php · −1 / +5</summary>
+
+The 642-line shared controller and the enforcement changes now total 649 lines. The full Laravel project supplies `CaseProgress` and `CaseController::CLOSED`.
+
+🟩 [NEW 7](web/app/Http/Controllers/Police/ViolationController.php#L7) and [NEW 435](web/app/Http/Controllers/Police/ViolationController.php#L435) restore case progress updates after a successful save.
+
+```diff
++ NEW   7 | use App\Support\CaseProgress;
++ NEW 435 | CaseProgress::afterSave($cases, $caseId);
+```
+
+🟨 [OLD 392](https://github.com/njbnzm/roadsafe_v2/blob/e49a385/web/app/Http/Controllers/Police/ViolationController.php#L392) · [NEW 393–395](web/app/Http/Controllers/Police/ViolationController.php#L393-L395) checks for missing and closed cases before checking officer assignment.
+
+```diff
+- OLD 392 | abort_unless($cases->table('ACCIDENT_CASE')->where('case_id', $caseId)->exists(), 404);
++ NEW 393 | $case = $cases->table('ACCIDENT_CASE')->where('case_id', $caseId)->first();
++ NEW 394 | abort_unless($case, 404);
++ NEW 395 | abort_if($case->case_status_id === CaseController::CLOSED, 403);
+```
+
+</details>
+
 ### Shared Hub update
 
 [Weixiang’s host](https://github.com/weixiang44/road_safeW2/tree/f41215d/host) maps to [ws2-kit/host-api](ws2-kit/host-api). Use the current branch files for deployment. The comparisons below describe the earlier enforcement edits.
