@@ -1,12 +1,292 @@
 # RoadSafe • Code review
 
-**[Teammate installation checklist](TEAMMATE.md)** · [Hub](#hub) · [Laravel website](#laravel-website) · [PostgreSQL and backup scripts](#postgresql)
+[Enforcement Planning](#enforcement-planning) · [Hub](#hub) · [Laravel website](#laravel-website) · [PostgreSQL and backup scripts](#postgresql)
 
-**Which version do you have?** If you already have [1226f15](https://github.com/njbnzm/roadsafe_v2/tree/1226f15), this documentation update requires no code replacement. That commit and [aefe1e9](https://github.com/njbnzm/roadsafe_v2/compare/aefe1e9...1226f15) have identical application code.
+## Enforcement Planning
 
-For the first upgrade, **OLD** refers to the original WS2 Live Query Kit (2) ZIP and the outer unzipped Drive web folder. **NEW** refers to the files at 1226f15. Numbers count from line 1 in each respective file. Local teammate edits may shift them. Line endings and trailing whitespace are ignored.
+**OLD** [c78ab05](https://github.com/njbnzm/roadsafe_v2/tree/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c) · **NEW** [41fb75f](https://github.com/njbnzm/roadsafe_v2/tree/41fb75f45e479c39647132a8a393e3d2882c2b82) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c...41fb75f45e479c39647132a8a393e3d2882c2b82)
 
-🟥 **− OLD** removed · 🟩 **+ NEW** added · 🟨 **Changed** shows the old block followed by its replacement. A replaced line counts once on each side. Unchanged lines are omitted. Expand a file and click a NEW range to open the exact code. Copy the source files, never the numbered review lines.
+Only the planning Blade file needs replacing in the full Laravel site. Rebuild the site's Tailwind assets with `npm run build`. The Hub, database and shared map script are unchanged.
+
+- 🟨 **Changed** the page title, field labels and confirmation button. Details and Team share the first row. Location and AI Recommendation share the second. Yellow headers have a dividing line.
+- 🟩 **Added** a member dropdown with removal controls and a scrolling list. The leader and selected officers cannot be added twice. The form still submits `crew[]`.
+- 🟨 **Changed** latitude and longitude to read-only fields filled by the map or a suggested road.
+- 🟩 **Added** the model subtitle for predicted results. [DBSCAN groups locations and Random Forest predicts risk](https://github.com/weixiang44/road_safeW2/blob/bbb0d88/ai/predict_hotspots.py). The 180-day historical fallback keeps its own heading.
+- 🟥 **Removed** the checkbox list, TEAMMATE.md and its links from README.md and this review. Installation steps remain in README.md.
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [README.md](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/README.md) | 2 | 0 |
+| [TEAMMATE.md](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/TEAMMATE.md) | 106 | 0 |
+| [web/resources/views/police/patrols/create.blade.php](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php) | 57 | 116 |
+
+<details>
+<summary>🟨 Updated · README.md · −2 / +0</summary>
+
+🟥 Removed · [OLD 2–3](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/README.md#L2-L3)
+
+```diff
+- OLD    2 |
+- OLD    3 | **Hub and website teammate** — [Use this separate checklist](TEAMMATE.md). Skip the Ubuntu steps.
+```
+
+</details>
+
+<details>
+<summary>🟥 Removed · TEAMMATE.md · −106 / +0</summary>
+
+🟥 Removed · [OLD 1–106](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/TEAMMATE.md#L1-L106)
+
+The original installation checklist is available at the OLD link above.
+
+</details>
+
+<details>
+<summary>🟨 Updated · create.blade.php · −57 / +116</summary>
+
+🟨 Changed · [OLD 1–1](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L1-L1) · [NEW 1–1](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L1-L1)
+
+```diff
+- OLD    1 | <x-layouts.portal title="Plan an activity" heading="Plan a patrol, roadblock or speed trap" subheading="Choose where and when, and who is on duty.">
++ NEW    1 | <x-layouts.portal title="Enforcement Planning" heading="Enforcement Planning" subheading="Choose where and when, and who is on duty.">
+```
+
+🟨 Changed · [OLD 21–21](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L21-L21) · [NEW 21–21](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L21-L21)
+
+```diff
+- OLD   21 |     <form method="POST" action="{{ route('police.patrols.store') }}" class="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]" data-submitting="Saving..." novalidate>
++ NEW   21 |     <form method="POST" action="{{ route('police.patrols.store') }}" class="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)]" data-submitting="Saving..." novalidate>
+```
+
+🟨 Changed · [OLD 23–25](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L23-L25) · [NEW 23–27](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L23-L27)
+
+```diff
+- OLD   23 |         <div class="grid content-start gap-3">
+- OLD   24 |             <fieldset class="card grid gap-3 p-4">
+- OLD   25 |                 <legend class="float-left mb-1 w-full font-display text-lg font-semibold">What and when</legend>
++ NEW   23 |         <section class="card flex min-w-0 flex-col overflow-hidden h-[34rem] sm:h-[25rem]" aria-labelledby="details-heading">
++ NEW   24 |             <header class="flex min-h-16 shrink-0 flex-col justify-center border-b border-rs-navy bg-rs-amber px-4 py-2 text-rs-navy">
++ NEW   25 |                 <h2 id="details-heading" class="font-display text-lg font-semibold">Details</h2>
++ NEW   26 |             </header>
++ NEW   27 |             <div class="min-h-0 flex-1 overflow-y-auto grid content-start gap-3 p-4">
+```
+
+🟨 Changed · [OLD 55–56](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L55-L56) · [NEW 57–58](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L57-L58)
+
+```diff
+- OLD   55 |                     <label for="description">Briefing notes</label>
+- OLD   56 |                     <textarea id="description" name="description" rows="3" maxlength="500" class="input"
++ NEW   57 |                     <label for="description">Descriptions</label>
++ NEW   58 |                     <textarea id="description" name="description" rows="3" maxlength="500" class="input resize-none"
+```
+
+🟨 Changed · [OLD 59–59](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L59-L59) · [NEW 61–62](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L61-L62)
+
+```diff
+- OLD   59 |             </fieldset>
++ NEW   61 |             </div>
++ NEW   62 |         </section>
+```
+
+🟨 Changed · [OLD 61–62](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L61-L62) · [NEW 64–111](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L64-L111)
+
+```diff
+- OLD   61 |             <fieldset class="card grid gap-3 p-4">
+- OLD   62 |                 <legend class="float-left mb-1 w-full font-display text-lg font-semibold">Where</legend>
++ NEW   64 |         <section class="card flex min-w-0 flex-col overflow-hidden h-[25rem]" aria-labelledby="team-heading">
++ NEW   65 |             <header class="flex min-h-16 shrink-0 flex-col justify-center border-b border-rs-navy bg-rs-amber px-4 py-2 text-rs-navy">
++ NEW   66 |                 <h2 id="team-heading" class="font-display text-lg font-semibold">Team</h2>
++ NEW   67 |             </header>
++ NEW   68 |             <div class="min-h-0 flex-1 overflow-y-auto flex flex-col gap-3 p-4">
++ NEW   69 |                 @if ($officersError)
++ NEW   70 |                     <x-db-error :message="$officersError" class="m-0" />
++ NEW   71 |                 @else
++ NEW   72 |                     <div class="field">
++ NEW   73 |                         <label for="leader">Team leader <span class="text-rs-red" aria-hidden="true">*</span></label>
++ NEW   74 |                         <select id="leader" name="leader" class="input" @error('leader') aria-invalid="true" aria-describedby="leader-error" @enderror
++ NEW   75 |                                 @error('crew') aria-invalid="true" aria-describedby="leader-error" @enderror>
++ NEW   76 |                             @foreach ($officers as $id => $name)
++ NEW   77 |                                 <option value="{{ $id }}" @selected((string) old('leader', auth()->id()) === (string) $id)>{{ $name }}</option>
++ NEW   78 |                             @endforeach
++ NEW   79 |                         </select>
++ NEW   80 |                         @error('leader') <p id="leader-error" class="field-error">{{ $message }}</p> @enderror
++ NEW   81 |                         @error('crew') <p id="leader-error" class="field-error">{{ $message }}</p> @enderror
++ NEW   82 |                     </div>
++ NEW   83 |                     <div class="field">
++ NEW   84 |                         <label for="member">Team members</label>
++ NEW   85 |                         <select id="member" class="input">
++ NEW   86 |                             <option value="">Select an officer to add</option>
++ NEW   87 |                             @foreach ($officers as $id => $name)
++ NEW   88 |                                 <option value="{{ $id }}">{{ $name }}</option>
++ NEW   89 |                             @endforeach
++ NEW   90 |                         </select>
++ NEW   91 |                     </div>
++ NEW   92 |                     <ul id="members" class="min-h-0 flex-1 overflow-y-auto" aria-label="Selected officers" aria-live="polite">
++ NEW   93 |                         @foreach ($officers as $id => $name)
++ NEW   94 |                             <li hidden>
++ NEW   95 |                                 <input type="hidden" value="{{ $id }}" @disabled(!in_array($id, (array) old('crew', [])))>
++ NEW   96 |                                 <div class="flex items-center justify-between gap-2 border-b border-rs-line py-1">
++ NEW   97 |                                     <span>{{ $name }}</span>
++ NEW   98 |                                     <button type="button" class="btn btn-sm btn-outline" aria-label="Remove {{ $name }}">Remove</button>
++ NEW   99 |                                 </div>
++ NEW  100 |                             </li>
++ NEW  101 |                         @endforeach
++ NEW  102 |                     </ul>
++ NEW  103 |                 @endif
++ NEW  104 |             </div>
++ NEW  105 |         </section>
++ NEW  106 |
++ NEW  107 |         <section class="card flex min-w-0 flex-col overflow-hidden h-[41rem] sm:h-[34rem]" aria-labelledby="location-heading">
++ NEW  108 |             <header class="flex min-h-16 shrink-0 flex-col justify-center border-b border-rs-navy bg-rs-amber px-4 py-2 text-rs-navy">
++ NEW  109 |                 <h2 id="location-heading" class="font-display text-lg font-semibold">Location</h2>
++ NEW  110 |             </header>
++ NEW  111 |             <div class="min-h-0 flex-1 overflow-y-auto grid content-start gap-3 p-4">
+```
+
+🟨 Changed · [OLD 72–72](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L72-L72) · [NEW 121–121](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L121-L121)
+
+```diff
+- OLD   72 |                         <input id="latitude" name="latitude" type="number" step="0.0000001" class="input" value="{{ old('latitude') }}"
++ NEW  121 |                         <input id="latitude" name="latitude" type="text" readonly class="input bg-rs-canvas text-rs-muted" value="{{ old('latitude') }}"
+```
+
+🟨 Changed · [OLD 78–78](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L78-L78) · [NEW 127–127](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L127-L127)
+
+```diff
+- OLD   78 |                         <input id="longitude" name="longitude" type="number" step="0.0000001" class="input" value="{{ old('longitude') }}">
++ NEW  127 |                         <input id="longitude" name="longitude" type="text" readonly class="input bg-rs-canvas text-rs-muted" value="{{ old('longitude') }}">
+```
+
+🟨 Changed · [OLD 81–82](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L81-L82) · [NEW 130–131](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L130-L131)
+
+```diff
+- OLD   81 |             </fieldset>
+- OLD   82 |         </div>
++ NEW  130 |             </div>
++ NEW  131 |         </section>
+```
+
+🟨 Changed · [OLD 84–90](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L84-L90) · [NEW 133–140](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L133-L140)
+
+```diff
+- OLD   84 |         <div class="grid content-start gap-3">
+- OLD   85 |             {{-- Hotspot data feeding the plan (DFD: Accident Hotspot Data, D3 to 5.0). --}}
+- OLD   86 |             <section class="card" aria-labelledby="spots-heading">
+- OLD   87 |                 <div class="card-head">
+- OLD   88 |                     <h2 id="spots-heading">{{ $predicted->isNotEmpty() ? 'Highest predicted risk' : 'Most accidents, last 180 days' }}</h2>
+- OLD   89 |
+- OLD   90 |                 </div>
++ NEW  133 |         <section class="card flex min-w-0 flex-col overflow-hidden h-[34rem]" aria-labelledby="spots-heading">
++ NEW  134 |             <header class="flex min-h-16 shrink-0 flex-col justify-center border-b border-rs-navy bg-rs-amber px-4 py-2 text-rs-navy">
++ NEW  135 |                 <h2 id="spots-heading" class="font-display text-lg font-semibold">{{ $predicted->isNotEmpty() ? 'AI Recommendation' : 'Most accidents, last 180 days' }}</h2>
++ NEW  136 |                 @if ($predicted->isNotEmpty())
++ NEW  137 |                     <p class="text-xs">DBSCAN <span aria-hidden="true" class="mx-1">•</span> Random Forest Model</p>
++ NEW  138 |                 @endif
++ NEW  139 |             </header>
++ NEW  140 |             <div class="min-h-0 flex-1 overflow-y-auto">
+```
+
+🟨 Changed · [OLD 112–112](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L112-L112) · [NEW 162–163](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L162-L163)
+
+```diff
+- OLD  112 |             </section>
++ NEW  162 |             </div>
++ NEW  163 |         </section>
+```
+
+🟨 Changed · [OLD 114–145](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L114-L145) · [NEW 165–173](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L165-L173)
+
+```diff
+- OLD  114 |             <fieldset class="card grid gap-3 p-4">
+- OLD  115 |                 <legend class="float-left mb-1 w-full font-display text-lg font-semibold">Crew</legend>
+- OLD  116 |                 @if ($officersError)
+- OLD  117 |                     <x-db-error :message="$officersError" class="m-0" />
+- OLD  118 |                 @else
+- OLD  119 |                     <div class="field">
+- OLD  120 |                         <label for="leader">Team leader <span class="text-rs-red" aria-hidden="true">*</span></label>
+- OLD  121 |                         <select id="leader" name="leader" class="input" @error('leader') aria-invalid="true" aria-describedby="leader-error" @enderror
+- OLD  122 |                                 @error('crew') aria-invalid="true" aria-describedby="leader-error" @enderror>
+- OLD  123 |                             @foreach ($officers as $id => $name)
+- OLD  124 |                                 <option value="{{ $id }}" @selected(old('leader', auth()->id()) === $id)>{{ $name }}</option>
+- OLD  125 |                             @endforeach
+- OLD  126 |                         </select>
+- OLD  127 |                         @error('leader') <p id="leader-error" class="field-error">{{ $message }}</p> @enderror
+- OLD  128 |                         @error('crew') <p id="leader-error" class="field-error">{{ $message }}</p> @enderror
+- OLD  129 |                     </div>
+- OLD  130 |                     <div>
+- OLD  131 |                         <p class="text-sm font-semibold">Other officers</p>
+- OLD  132 |                         <ul class="mt-1 grid gap-1">
+- OLD  133 |                             @foreach ($officers as $id => $name)
+- OLD  134 |                                 <li>
+- OLD  135 |                                     <label for="crew-{{ $id }}" class="flex min-h-11 items-center gap-2.5">
+- OLD  136 |                                         <input id="crew-{{ $id }}" type="checkbox" name="crew[]" value="{{ $id }}" class="size-5 accent-rs-navy"
+- OLD  137 |                                                @checked(in_array($id, old('crew', []), true))>
+- OLD  138 |                                         {{ $name }}
+- OLD  139 |                                     </label>
+- OLD  140 |                                 </li>
+- OLD  141 |                             @endforeach
+- OLD  142 |                         </ul>
+- OLD  143 |                     </div>
+- OLD  144 |                 @endif
+- OLD  145 |             </fieldset>
++ NEW  165 |         <button type="submit" class="btn btn-primary w-full xl:col-start-2"><x-lucide-calendar-plus aria-hidden="true" /><span data-label>Confirm plan</span></button>
++ NEW  166 |     </form>
++ NEW  167 |     <script>
++ NEW  168 |         (() => {
++ NEW  169 |             const picker = document.getElementById('member');
++ NEW  170 |             if (!picker) return;
++ NEW  171 |             const leader = document.getElementById('leader');
++ NEW  172 |             const list = document.getElementById('members');
++ NEW  173 |             const rows = new Map([...list.querySelectorAll('input')].map(input => [input.value, input]));
+```
+
+🟨 Changed · [OLD 147–149](https://github.com/njbnzm/roadsafe_v2/blob/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c/web/resources/views/police/patrols/create.blade.php#L147-L149) · [NEW 175–208](https://github.com/njbnzm/roadsafe_v2/blob/41fb75f45e479c39647132a8a393e3d2882c2b82/web/resources/views/police/patrols/create.blade.php#L175-L208)
+
+```diff
+- OLD  147 |             <button type="submit" class="btn btn-primary w-full"><x-lucide-calendar-plus aria-hidden="true" /><span data-label>Plan this activity</span></button>
+- OLD  148 |         </div>
+- OLD  149 |     </form>
++ NEW  175 |             function refresh() {
++ NEW  176 |                 for (const option of picker.options) {
++ NEW  177 |                     if (!option.value) continue;
++ NEW  178 |                     const input = rows.get(option.value);
++ NEW  179 |                     const isLeader = option.value === leader.value;
++ NEW  180 |                     if (isLeader) input.disabled = true;
++ NEW  181 |                     // The shared checkbox handler targets named crew inputs. Leave unused rows unnamed.
++ NEW  182 |                     if (input.disabled) input.removeAttribute('name');
++ NEW  183 |                     else input.name = 'crew[]';
++ NEW  184 |                     input.closest('li').hidden = input.disabled;
++ NEW  185 |                     option.disabled = isLeader || !input.disabled;
++ NEW  186 |                 }
++ NEW  187 |                 picker.value = '';
++ NEW  188 |             }
++ NEW  189 |
++ NEW  190 |             picker.addEventListener('change', () => {
++ NEW  191 |                 const input = rows.get(picker.value);
++ NEW  192 |                 if (!input) return;
++ NEW  193 |                 input.disabled = false;
++ NEW  194 |                 list.append(input.closest('li'));
++ NEW  195 |                 refresh();
++ NEW  196 |                 list.scrollTop = list.scrollHeight;
++ NEW  197 |             });
++ NEW  198 |             list.addEventListener('click', event => {
++ NEW  199 |                 const button = event.target.closest('button');
++ NEW  200 |                 if (!button) return;
++ NEW  201 |                 button.closest('li').querySelector('input').disabled = true;
++ NEW  202 |                 refresh();
++ NEW  203 |                 picker.focus();
++ NEW  204 |             });
++ NEW  205 |             leader.addEventListener('change', refresh);
++ NEW  206 |             refresh();
++ NEW  207 |         })();
++ NEW  208 |     </script>
+```
+
+</details>
+
+## Previous review
+
+The sections below compare the original WS2 Live Query Kit and Drive web folder with commit 1226f15.
 
 ## Hub
 
