@@ -1,4 +1,9 @@
 <x-layouts.portal title="Enforcement Planning" heading="Enforcement Planning" subheading="Choose where and when, and who is on duty.">
+    <style>header > div:has(> button[form="enforcement-plan"]) { margin-inline-start: auto; }</style>
+    <x-slot:actions>
+        <button type="submit" form="enforcement-plan" class="btn btn-primary"><x-lucide-calendar-plus aria-hidden="true" /><span data-label>Confirm plan</span></button>
+    </x-slot:actions>
+
     <nav aria-label="Breadcrumb" class="-mt-1 mb-2 text-sm"><a href="{{ route('police.patrols.index') }}" class="font-semibold text-rs-blue underline">Enforcement</a>
         <span class="text-rs-muted">/ New activity</span></nav>
 
@@ -18,7 +23,7 @@
         <script>document.getElementById('error-summary').focus();</script>
     @endif
 
-    <form method="POST" action="{{ route('police.patrols.store') }}" class="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)]" data-submitting="Saving..." novalidate>
+    <form id="enforcement-plan" method="POST" action="{{ route('police.patrols.store') }}" class="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)]" data-submitting="Saving..." novalidate>
         @csrf
         <section class="card flex min-w-0 flex-col overflow-hidden h-[34rem] sm:h-[25rem]" aria-labelledby="details-heading">
             <header class="flex min-h-16 shrink-0 flex-col justify-center border-b border-rs-navy bg-rs-amber px-4 py-2 text-rs-navy">
@@ -162,10 +167,21 @@
             </div>
         </section>
 
-        <button type="submit" class="btn btn-primary w-full xl:col-start-2"><x-lucide-calendar-plus aria-hidden="true" /><span data-label>Confirm plan</span></button>
     </form>
     <script>
         (() => {
+            // The portal header sits outside the form, beyond the shared submit handler.
+            const form = document.getElementById('enforcement-plan');
+            const confirmPlan = document.querySelector('button[form="enforcement-plan"]');
+            form.addEventListener('submit', () => {
+                confirmPlan.disabled = true;
+                confirmPlan.querySelector('[data-label]').textContent = form.dataset.submitting;
+            });
+            window.addEventListener('pageshow', () => {
+                confirmPlan.disabled = false;
+                confirmPlan.querySelector('[data-label]').textContent = 'Confirm plan';
+            });
+
             const picker = document.getElementById('member');
             if (!picker) return;
             const leader = document.getElementById('leader');
