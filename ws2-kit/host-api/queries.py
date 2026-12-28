@@ -309,6 +309,65 @@ QUERIES = {
     """,
     "params": [],
 },
+        "inspector_audit_log": {
+            "sql": """
+                SELECT
+                    audit_id,
+                    to_char(changed_at, 'DD/MM/YYYY HH24:MI') AS changed_at,
+                    table_name,
+                    operation,
+                    db_user,
+                    old_data::text AS old_data,
+                    new_data::text AS new_data
+                FROM audit_log
+                ORDER BY audit_id DESC
+                LIMIT 100
+            """,
+            "params": [],
+        },
+                "inspector_saved_reports": {
+            "sql": """
+                SELECT report_id, title, period, content::text AS content,
+                       to_char(created_at, 'DD/MM/YYYY HH24:MI') AS created_at
+                FROM saved_report
+                WHERE is_deleted = 0
+                ORDER BY report_id DESC
+                LIMIT 50
+            """,
+            "params": [],
+        },
+
+                "inspector_severity_summary": {
+            "sql": """
+                SELECT
+                    h.severity_level AS category,
+                    COUNT(*) AS total,
+                    COUNT(DISTINCT s.location_area) AS areas,
+                    ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM hazard_record), 1) AS percent
+                FROM hazard_record AS h
+                INNER JOIN inspection_schedule AS s
+                    ON s.schedule_id = h.schedule_id
+                GROUP BY h.severity_level
+                ORDER BY total DESC
+            """,
+            "params": [],
+        },
+
+            "inspector_report_trend": {
+            "sql": """
+                SELECT
+                    to_char(bucket, 'DD/MM/YYYY') AS label,
+                    COUNT(*) AS total
+                FROM (
+                    SELECT date_trunc(?::text, reported_at::timestamp) AS bucket
+                    FROM hazard_record
+                ) AS t
+                GROUP BY bucket
+                ORDER BY bucket DESC
+                LIMIT 30
+            """,
+            "params": ["period"],
+        },
         "hazard_record_list": {
             "sql": """
                 SELECT
@@ -1019,6 +1078,29 @@ ACTIONS = {
                 "action_details", "assigned_agency", "assigned_to", "user_id", "hazard_id",
             ],
         },
+
+        "save_inspection_report": {
+            "sql": """
+                INSERT INTO saved_report (title, period, content, created_by)
+                SELECT ?, ?, COALESCE(jsonb_object_agg(hazard_type, total), '{}'::jsonb), ?
+                FROM (
+                    SELECT hazard_type, COUNT(*) AS total
+                    FROM hazard_record
+                    GROUP BY hazard_type
+                ) AS t
+                RETURNING report_id;
+            """,
+            "params": ["title", "period", "created_by"],
+        },
+        "delete_inspection_report": {
+            "sql": """
+                UPDATE saved_report SET is_deleted = 1
+                WHERE report_id = ?::bigint AND is_deleted = 0
+                RETURNING report_id;
+            """,
+            "params": ["report_id"],
+        },
+
                 "update_maintenance_status": {
             "sql": """
                 UPDATE corrective_action

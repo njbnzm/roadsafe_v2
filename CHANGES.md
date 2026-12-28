@@ -4,6 +4,21 @@
 
 ## Enforcement and violations
 
+### Shared Hub update
+
+[Weixiang’s host](https://github.com/weixiang44/road_safeW2/tree/f41215d/host) maps to [ws2-kit/host-api](ws2-kit/host-api). Use the current branch files for deployment. The comparisons below describe the earlier enforcement edits.
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [main.py](ws2-kit/host-api/main.py) | 0 | 0 |
+| [queries.py](ws2-kit/host-api/queries.py) | 0 | 82 |
+
+- 🟩 [NEW 312–370](ws2-kit/host-api/queries.py#L312-L370) restores the inspector audit log, saved reports, severity summary and report trend.
+- 🟩 [NEW 1081–1103](ws2-kit/host-api/queries.py#L1081-L1103) restores save and delete actions for inspection reports.
+- 🟨 [Line 31](ws2-kit/host-api/queries.py#L31) retains the enforcement activity type for Found during. This is the only difference from the upstream Hub.
+
+### Enforcement screen changes
+
 **OLD** [2a0d5fe](https://github.com/njbnzm/roadsafe_v2/tree/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a) · **NEW** [ebf6900](https://github.com/njbnzm/roadsafe_v2/tree/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a...ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea)
 
 - 🟨 **Enforcement list** groups date and time under Road. Planned by, Type, Status and Open follow.
