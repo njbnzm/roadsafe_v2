@@ -28,6 +28,7 @@ QUERIES = {
             tv.identity_id,
             tv.activity_id,
             ea.activity_name,
+            ea.activity_type,
             tv.violation_date,
             tv.description,
             eo.outcome_type
