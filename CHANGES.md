@@ -38,11 +38,11 @@ Deploy both files together in the full Laravel site and rebuild the Tailwind ass
 ### Enforcement Activity Details
 
 <details open>
-<summary>🟨 Updated · show.blade.php · −96 / +127</summary>
+<summary>🟨 Updated · show.blade.php · latest layout −19 / +19</summary>
 
 - 🟥 [OLD 9–60](https://github.com/njbnzm/roadsafe_v2/blob/e84f894/web/resources/views/police/patrols/show.blade.php#L9-L60) removed the duplicate heading and separate Status and Location cards.
-- 🟩 [NEW 20–84](web/resources/views/police/patrols/show.blade.php#L20-L84) shows the ID in the breadcrumb. The summary pairs the status badge and activity controls with Road, Date, Time, Type, Planned by, Descriptions and a location map.
-- 🟨 [NEW 86–164](web/resources/views/police/patrols/show.blade.php#L86-L164) places Team and Violations recorded side by side from 48rem. Both panels have a fixed height of 24rem and scroll independently. They stack on smaller screens.
+- 🟩 [NEW 20–84](web/resources/views/police/patrols/show.blade.php#L20-L84) shows the ID in the breadcrumb. The summary pairs the status badge and activity controls with Road above Date beside Type and Time beside Planned by. Description spans both columns below. Location stays on the right on wide screens.
+- 🟨 [NEW 86–164](web/resources/views/police/patrols/show.blade.php#L86-L164) places Team and Violations recorded side by side from 48rem. Both panels now use a [fixed height of 14.5rem](web/resources/views/police/patrols/show.blade.php#L10-L18), down from [24rem](https://github.com/njbnzm/roadsafe_v2/blob/7417239/web/resources/views/police/patrols/show.blade.php#L11). Each list scrolls independently under its yellow header. They stack on smaller screens.
 - 🟨 [NEW 144–160](web/resources/views/police/patrols/show.blade.php#L144-L160) shows Offender and Violation with a separate **Open** button on each row.
 
 </details>

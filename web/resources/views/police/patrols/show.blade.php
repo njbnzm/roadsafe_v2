@@ -8,9 +8,9 @@
 <x-layouts.portal :title="$activity->activity_id">
     <style>
         .activity-summary, .activity-lists { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-        .activity-lists > section { display: flex; flex-direction: column; min-width: 0; height: 24rem; overflow: hidden; }
+        .activity-lists > section { display: flex; flex-direction: column; min-width: 0; height: 14.5rem; overflow: hidden; }
         .activity-lists .card-head { flex: none; min-height: 3rem; }
-        .activity-scroll { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+        .activity-scroll { flex: 1 1 0%; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
         .activity-scroll th { position: sticky; top: 0; background: var(--color-rs-canvas, #f4f6f9); }
         @media (min-width: 48rem) {
             .activity-summary { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
@@ -18,12 +18,12 @@
         }
     </style>
     <nav aria-label="Breadcrumb" class="mb-2 text-sm">
-        <a href="{{ route('police.patrols.index') }}" class="font-semibold text-rs-blue underline">Enforcement</a>
+        <a href="{{ route('police.patrols.index') }}" class="font-semibold text-rs-navy hover:underline">Enforcement</a>
         <span class="text-rs-muted" aria-current="page">/ {{ $activity->activity_id }}</span>
     </nav>
 
     <section class="card mb-4 overflow-hidden" aria-labelledby="activity-heading">
-        <div class="card-head border-rs-navy bg-rs-amber text-rs-navy">
+        <div class="card-head bg-rs-amber text-rs-navy">
             <div class="flex flex-wrap items-center gap-2">
                 <h1 id="activity-heading" class="font-display text-lg font-semibold">Enforcement Activity Details</h1>
                 <x-status-badge :status="$activity->status" />
@@ -46,37 +46,37 @@
             @endif
         </div>
         <div class="activity-summary p-4">
-            <dl class="grid min-w-0 content-start grid-cols-2 gap-4 break-words">
-                <div class="col-span-2">
-                    <dt class="text-sm font-semibold text-rs-muted">Road</dt>
+            <dl class="grid min-w-0 content-start grid-cols-2 gap-y-2.5 break-words">
+                <div class="col-span-2 mb-2">
+                    <dt class="text-sm font-medium text-rs-ink">Road</dt>
                     <dd class="mt-1 flex items-start gap-2 font-display text-lg font-semibold text-rs-navy">
                         <x-lucide-map-pin class="mt-1 size-5 shrink-0" aria-hidden="true" />
                         <span>{{ Str::after($activity->activity_name, $activity->activity_type.', ') }}</span>
                     </dd>
                 </div>
-                <div>
-                    <dt class="text-sm font-semibold text-rs-muted">Date</dt>
+                <div class="pr-2">
+                    <dt class="text-sm font-medium text-rs-ink">Date</dt>
                     <dd>{{ $start->format('D j M Y') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm font-semibold text-rs-muted">Time</dt>
-                    <dd>{{ $start->format('g:i a') }} – {{ $end->format($start->isSameDay($end) ? 'g:i a' : 'j M Y, g:i a') }}</dd>
-                </div>
-                <div>
-                    <dt class="text-sm font-semibold text-rs-muted">Type</dt>
+                    <dt class="text-sm font-medium text-rs-ink">Type</dt>
                     <dd>{{ $activity->activity_type }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm font-semibold text-rs-muted">Planned by</dt>
+                    <dt class="text-sm font-medium text-rs-ink">Time</dt>
+                    <dd>{{ $start->format('g:i a') }} – {{ $end->format($start->isSameDay($end) ? 'g:i a' : 'j M Y, g:i a') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-rs-ink">Planned by</dt>
                     <dd>{{ $names[$activity->assigned_by_traffic_police_id] ?? 'Unknown officer' }}</dd>
                 </div>
                 <div class="col-span-2">
-                    <dt class="text-sm font-semibold text-rs-muted">Descriptions</dt>
-                    <dd class="mt-1 whitespace-pre-line border-l-2 border-rs-amber bg-rs-canvas px-3 py-2">{{ $activity->description ?: 'No briefing notes.' }}</dd>
+                    <dt class="text-sm font-medium text-rs-ink">Description</dt>
+                    <dd class="mt-1 whitespace-pre-line rounded-md bg-rs-canvas px-3 py-2">{{ $activity->description ?: 'No briefing notes.' }}</dd>
                 </div>
             </dl>
             <div class="min-w-0">
-                <h2 id="location-heading" class="mb-1 text-sm font-semibold text-rs-muted">Location</h2>
+                <h2 id="location-heading" class="mb-1 text-sm font-medium text-rs-ink">Location</h2>
                 <div data-point-map data-lat="{{ $activity->latitude }}" data-lng="{{ $activity->longitude }}"
                      class="h-56 overflow-hidden rounded-md" role="region" aria-labelledby="location-heading"></div>
             </div>
@@ -85,7 +85,7 @@
 
     <div class="activity-lists">
         <section class="card overflow-hidden" aria-labelledby="crew-heading">
-            <div class="card-head border-rs-navy bg-rs-amber text-rs-navy"><h2 id="crew-heading">Team</h2></div>
+            <div class="card-head bg-rs-amber text-rs-navy"><h2 id="crew-heading">Team</h2></div>
             <div class="activity-scroll" tabindex="0" role="region" aria-labelledby="crew-heading">
                 <ul class="px-3">
                     @foreach ($crew as $member)
@@ -127,7 +127,7 @@
         </section>
 
         <section class="card min-w-0 overflow-hidden" aria-labelledby="violations-heading">
-            <div class="card-head border-rs-navy bg-rs-amber text-rs-navy">
+            <div class="card-head bg-rs-amber text-rs-navy">
                 <h2 id="violations-heading">Violations recorded</h2>
                 @if ($canRecord)
                     <button type="button" class="btn btn-primary btn-sm" data-dialog-open="violation-dialog"><x-lucide-ticket aria-hidden="true" />Record a violation</button>
