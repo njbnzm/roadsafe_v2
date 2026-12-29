@@ -12,10 +12,10 @@
             <label for="source">Found during</label>
             <select id="source" name="source" class="input">
                 <option value="">All</option>
-                <option value="case" @selected($source === 'case')>Accident cases</option>
+                <option value="case" @selected($source === 'case')>Accident case</option>
                 <option value="patrol" @selected($source === 'patrol')>Patrol</option>
                 <option value="roadblock" @selected($source === 'roadblock')>Roadblock</option>
-                <option value="speedtrap" @selected($source === 'speedtrap')>Speedtrap</option>
+                <option value="speedtrap" @selected($source === 'speedtrap')>Speed trap</option>
             </select>
         </div>
         <div class="field min-w-44">

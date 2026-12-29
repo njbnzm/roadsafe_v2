@@ -4,6 +4,19 @@
 
 ## Enforcement and violations
 
+### Traffic violations list
+
+🟨 [Filter labels](web/resources/views/police/violations/index.blade.php#L5-L28) · Offence, Found during and Outcome default to All. Search stays on the right.
+
+```diff
+- OLD 15 | Accident cases
++ NEW 15 | Accident case
+- OLD 18 | Speedtrap
++ NEW 18 | Speed trap
+```
+
+[Table](web/resources/views/police/violations/index.blade.php#L47-L62) · Offender, Violation, Date, Found during, Outcome and Open. The first two columns show names only.
+
 ### Enforcement Activity Details
 
 <details open>
