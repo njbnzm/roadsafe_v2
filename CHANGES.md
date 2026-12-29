@@ -18,6 +18,8 @@
 
 ### Violation details
 
+- 🟨 [Layout fix, lines 11–30](web/resources/views/police/violations/show.blade.php#L11-L30) defines the desktop columns, padding, equal heights and scroll regions in the view. The deployed CSS bundle lacked these utilities. Only the Blade file needs replacing for this fix if the previous controller is installed.
+
 <details open>
 <summary>🟨 Updated · violations/show.blade.php and ViolationController.php</summary>
 
@@ -26,12 +28,12 @@
 | [Violation detail view](web/resources/views/police/violations/show.blade.php) | 90 | 120 |
 | [Violation controller](web/app/Http/Controllers/Police/ViolationController.php) | 0 | 3 |
 
-- 🟨 [NEW 11–86](web/resources/views/police/violations/show.blade.php#L11-L86) uses the violation ID, timestamp and latest outcome above Offender, Vehicle and Offence. Officer notes show the original violation description.
+- 🟨 [NEW 31–106](web/resources/views/police/violations/show.blade.php#L31-L106) uses the violation ID, timestamp and latest outcome above Offender, Vehicle and Offence. Officer notes show the original violation description.
 - 🟩 [NEW 193–207](web/app/Http/Controllers/Police/ViolationController.php#L193-L207) retrieves the IC number and vehicle type. People without a vehicle remain visible.
-- 🟨 [NEW 87–168](web/resources/views/police/violations/show.blade.php#L87-L168) places the linked case or enforcement activity across the middle. Evidence and Outcome scroll independently in equal 192px cards. Upload, Open and outcome actions remain available.
+- 🟨 [NEW 107–188](web/resources/views/police/violations/show.blade.php#L107-L188) places the linked case or enforcement activity across the middle. Evidence and Outcome scroll independently in equal 192px cards. Upload, Open and outcome actions remain available.
 - 🟥 [OLD layout](https://github.com/njbnzm/roadsafe_v2/blob/577d8da/web/resources/views/police/violations/show.blade.php) removed the combined Details card and unequal columns.
 
-Deploy both files together in the full Laravel site and rebuild the Tailwind assets. The view is based on [Weixiang’s template](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/show.blade.php). This update requires no SQL or Hub changes.
+For a first installation, deploy both files together in the full Laravel site. The view is based on [Weixiang’s template](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/show.blade.php). This update requires no SQL or Hub changes.
 
 </details>
 
