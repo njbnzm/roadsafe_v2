@@ -4,6 +4,18 @@
 
 ## Enforcement and violations
 
+### Enforcement Activity Details
+
+<details open>
+<summary>🟨 Updated · show.blade.php · −96 / +127</summary>
+
+- 🟥 [OLD 9–60](https://github.com/njbnzm/roadsafe_v2/blob/e84f894/web/resources/views/police/patrols/show.blade.php#L9-L60) removed the duplicate heading and separate Status and Location cards.
+- 🟩 [NEW 20–84](web/resources/views/police/patrols/show.blade.php#L20-L84) shows the ID in the breadcrumb. The summary pairs the status badge and activity controls with Road, Date, Time, Type, Planned by, Descriptions and a location map.
+- 🟨 [NEW 86–164](web/resources/views/police/patrols/show.blade.php#L86-L164) places Team and Violations recorded side by side from 48rem. Both panels have a fixed height of 24rem and scroll independently. They stack on smaller screens.
+- 🟨 [NEW 144–160](web/resources/views/police/patrols/show.blade.php#L144-L160) shows Offender and Violation only. Select the violation name to open its details.
+
+</details>
+
 ### Patrol team eligibility
 
 <details>
@@ -84,7 +96,6 @@ The 642-line shared controller and the enforcement changes now total 649 lines. 
 **OLD** [2a0d5fe](https://github.com/njbnzm/roadsafe_v2/tree/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a) · **NEW** [ebf6900](https://github.com/njbnzm/roadsafe_v2/tree/ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/2a0d5fe40bb4a4c8e10fa90b81eecef80911931a...ebf6900e5023a4c6b5cfa85dd2e7e6253cfe9cea)
 
 - 🟨 **Enforcement list** groups date and time under Road. Planned by, Type, Status and Open follow.
-- 🟨 **Activity details** stacks type, road and activity ID at left and shows the schedule at right. Status, Location, Team and Violations recorded have yellow headers. Location and Team share a row above the violation list.
 - 🟥 **Removed from display** activity IDs in the list, repeated activity types in Status, member IDs, violation IDs and plate numbers. Links still use the underlying keys.
 - 🟩 **Record a violation** uses Role and adds Passenger. None disables the plate and model for passengers and pedestrians. Drivers and riders still require a plate.
 - 🟨 **Traffic violations** shows Offender, Violation, Date, Found during and Outcome. Offence, Found during and Outcome default to All. Found during distinguishes accident cases, patrols, roadblocks and speed traps.
