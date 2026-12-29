@@ -717,6 +717,18 @@ The three views were absent from this module package. Their OLD lines below refe
 
 ## Enforcement Planning
 
+### Planning layout and member confirmation
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [Planning view](web/resources/views/police/patrols/create.blade.php) · [Previous version](https://github.com/njbnzm/roadsafe_v2/blob/e03ddb9/web/resources/views/police/patrols/create.blade.php) | 45 | 170 |
+
+- 🟨 **Changed** lines 2–207. Details and Team share a fixed-height row, as do Location and AI Recommendation. Added header icons and a compact map. Cards stack on small screens.
+- 🟩 **Added** lines 104–149 and 211–346. Search for officers and confirm each addition by name. Cancel leaves the team unchanged. Long lists scroll inside Team.
+- 🟥 **Removed** immediate assignment on dropdown selection. Latitude and longitude remain read-only and follow the map pin, including when selecting a recommended road.
+
+### Earlier planning changes
+
 **OLD** [c78ab05](https://github.com/njbnzm/roadsafe_v2/tree/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c) · **NEW** [587ef4b](https://github.com/njbnzm/roadsafe_v2/tree/587ef4b0a50d0999f41f2359010c9020d079e58a) · [Compare application changes](https://github.com/njbnzm/roadsafe_v2/compare/c78ab054e2ccdc1e72d6c8a5c829cd2bdee69e0c...587ef4b0a50d0999f41f2359010c9020d079e58a)
 
 For the planning screen alone, replace the planning Blade file in the full Laravel site. Rebuild the site's Tailwind assets with `npm run build`. The planning screen itself requires no Hub changes.
