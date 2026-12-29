@@ -143,16 +143,16 @@
                 <div class="activity-scroll" tabindex="0" role="region" aria-labelledby="violations-heading">
                     <table class="data-table table-fixed" aria-labelledby="violations-heading">
                         <thead>
-                            <tr><th scope="col">Offender</th><th scope="col">Violation</th></tr>
+                            <tr><th scope="col">Offender</th><th scope="col">Violation</th><th scope="col" style="width: 5.5rem"><span class="sr-only">Open</span></th></tr>
                         </thead>
                         <tbody>
                             @foreach ($violations as $v)
                                 <tr>
                                     <td>{{ $v->offender_name }}</td>
-                                    <td>
-                                        <a href="{{ route('police.violations.show', $v->violation_id) }}" class="font-semibold text-rs-blue underline">
-                                            {{ $v->violation_name }}<span class="sr-only"> for {{ $v->offender_name }}</span>
-                                        </a>
+                                    <td>{{ $v->violation_name }}</td>
+                                    <td class="text-right">
+                                        <a href="{{ route('police.violations.show', $v->violation_id) }}" class="btn btn-outline btn-sm">
+                                            Open<span class="sr-only"> {{ $v->violation_name }} for {{ $v->offender_name }}</span></a>
                                     </td>
                                 </tr>
                             @endforeach
