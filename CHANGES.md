@@ -4,6 +4,18 @@
 
 ## Enforcement and violations
 
+### Record a violation
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [patrols/show.blade.php](web/resources/views/police/patrols/show.blade.php#L170-L219) | 9 | 14 |
+| [ViolationController.php](web/app/Http/Controllers/Police/ViolationController.php#L279-L361) | 0 | 5 |
+
+- 🟩 **Added** optional IC number below Full name. The form formats MyKad numbers and the controller validates and saves them to INVOLVED_PERSON.ic_number.
+- 🟨 **Changed** Vehicle type to the left and Vehicle plate to the right with equal control heights. They stack on narrow screens.
+- 🟥 **Removed** the Person stopped heading and Vehicle type help text. Validation errors still appear.
+
+
 ### Violation details
 
 <details open>

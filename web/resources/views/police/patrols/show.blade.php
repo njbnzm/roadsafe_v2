@@ -167,14 +167,20 @@
         <x-dialog id="violation-dialog" title="Record a violation during {{ $activity->activity_id }}" bag="violation">
             <form method="POST" action="{{ route('police.patrols.violations', $activity->activity_id) }}" class="grid gap-3 p-4" data-submitting="Recording...">
                 @csrf
-                <fieldset class="grid gap-3 sm:grid-cols-2">
-                    <legend class="mb-1 font-semibold">Person stopped</legend>
+                <fieldset class="grid min-w-0 items-start gap-3 sm:grid-cols-2" aria-label="Offender and vehicle details">
                     <div class="field sm:col-span-2">
                         <label for="offender_name">Full name <span class="text-rs-red" aria-hidden="true">*</span></label>
                         <input id="offender_name" name="offender_name" type="text" maxlength="150" required autofocus class="input" value="{{ old('offender_name') }}"
                                placeholder="As on their IC or licence, e.g. Muhammad Hakim bin Rosli"
                                @error('offender_name', 'violation') aria-invalid="true" aria-describedby="offender_name-error" @enderror>
                         @error('offender_name', 'violation') <p id="offender_name-error" class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="field sm:col-span-2">
+                        <label for="ic_number">IC number</label>
+                        <input id="ic_number" name="ic_number" type="text" inputmode="numeric" maxlength="14" class="input tabular-nums" data-ic-input
+                               value="{{ old('ic_number') }}" placeholder="900101-04-5123" autocomplete="off"
+                               @error('ic_number', 'violation') aria-invalid="true" aria-describedby="ic_number-error" @enderror>
+                        @error('ic_number', 'violation') <p id="ic_number-error" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="field">
                         <label for="person_role">Role</label>
@@ -190,19 +196,18 @@
                         @error('contact_info', 'violation') <p id="contact_info-error" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="field">
-                        <label for="vehicle_plate">Vehicle plate</label>
-                        <input id="vehicle_plate" name="vehicle_plate" type="text" maxlength="20" class="input uppercase" placeholder="MCD 4821" autocapitalize="characters"
-                               value="{{ old('vehicle_plate') }}" @error('vehicle_plate', 'violation') aria-invalid="true" aria-describedby="vehicle_plate-error" @enderror>
-                        @error('vehicle_plate', 'violation') <p id="vehicle_plate-error" class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="field">
                         <label for="vehicle_type_id">Vehicle type</label>
                         <select id="vehicle_type_id" name="vehicle_type_id" class="input" @error('vehicle_type_id', 'violation') aria-invalid="true" aria-describedby="vehicle_type_id-error" @enderror>
                             @foreach ($vehicleTypes as $id => $name)<option value="{{ $id }}" @selected(old('vehicle_type_id') === $id)>{{ $name }}</option>@endforeach
                             <option value="" @selected(old('vehicle_type_id', 'initial') === null)>None</option>
                         </select>
-                        <p class="field-help">For a passenger or pedestrian without a vehicle, select None and leave the plate and model blank.</p>
                         @error('vehicle_type_id', 'violation') <p id="vehicle_type_id-error" class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="field">
+                        <label for="vehicle_plate">Vehicle plate</label>
+                        <input id="vehicle_plate" name="vehicle_plate" type="text" maxlength="20" class="input uppercase" placeholder="MCD 4821" autocapitalize="characters"
+                               value="{{ old('vehicle_plate') }}" @error('vehicle_plate', 'violation') aria-invalid="true" aria-describedby="vehicle_plate-error" @enderror>
+                        @error('vehicle_plate', 'violation') <p id="vehicle_plate-error" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="field">
                         <label for="vehicle_model">Vehicle model</label>

@@ -277,8 +277,10 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
     }
 
     $plate = strtoupper(preg_replace('/\s+/', ' ', trim((string) $request->input('vehicle_plate'))));
+    $ic = $request->input('ic_number');
     $request->merge([
         'vehicle_plate' => $plate ?: null,
+        'ic_number' => is_string($ic) ? Identity::normaliseIc($ic) : $ic,
         'contact_info' => $request->filled('contact_info')
             ? Identity::normalisePhone($request->input('contact_info'))
             : null,
@@ -304,6 +306,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
 
     $data = $request->validateWithBag('violation', $rules + [
         'offender_name' => ['required', 'string', 'min:3', 'max:150', 'regex:'.Identity::NAME_PATTERN],
+        'ic_number' => ['bail', 'nullable', 'string', 'size:14', Identity::icRule()],
         'person_role' => ['required', Rule::in(['Driver', 'Rider', 'Passenger', 'Pedestrian'])],
         'contact_info' => ['nullable', 'string', 'max:'.Identity::PHONE_MAX, 'regex:'.Identity::PHONE_PATTERN],
         'vehicle_plate' => [
@@ -324,6 +327,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
     ], [
         'violation_date.after_or_equal' => 'The time must be during the activity, which started '.$startTime->format('j M, g:i a').'.',
         'violation_date.before_or_equal' => 'The time cannot be in the future.',
+        'ic_number.size' => 'Enter the IC number as 12 digits, for example 900101-04-5123.',
         'offender_name.required' => 'Enter the name of the person stopped, as on their IC or licence.',
         'offender_name.regex' => 'The name can only have letters, spaces and . \' @ / -',
         'contact_info.regex' => 'Enter a mobile number of 10 to 15 digits, for example 012-3456789.',
@@ -353,6 +357,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
             $db->table('INVOLVED_PERSON')->insert([
                 'identity_id' => $id,
                 'full_name' => $data['offender_name'],
+                'ic_number' => $data['ic_number'] ?? null,
                 'contact_info' => $data['contact_info'] ?? null,
                 'description' => 'Stopped during '.Str::lower($activity->activity_type).' '.$activityId,
                 'vehicle_plate_number_id' => $data['vehicle_plate'] ?? null,
