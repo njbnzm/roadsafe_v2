@@ -4,6 +4,24 @@
 
 ## Enforcement and violations
 
+### Violation details
+
+<details open>
+<summary>🟩 Added · violations/show.blade.php · 🟨 Updated · ViolationController.php</summary>
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [Violation detail view](web/resources/views/police/violations/show.blade.php) | 0 | 188 |
+| [Violation controller](web/app/Http/Controllers/Police/ViolationController.php) | 1 | 18 |
+
+- 🟩 [NEW 1–59](web/resources/views/police/violations/show.blade.php#L1-L59) places the latest outcome under the offence title, followed by the ID and date. Details groups offender, vehicle and offence above the description.
+- 🟨 [NEW 60–139](web/resources/views/police/violations/show.blade.php#L60-L139) places Evidence below Details and the linked case or activity above Outcome. The original upload and outcome dialogs remain intact.
+- 🟨 [OLD controller](https://github.com/njbnzm/roadsafe_v2/blob/f38ae4a/web/app/Http/Controllers/Police/ViolationController.php#L192-L223) · [NEW 192–242](web/app/Http/Controllers/Police/ViolationController.php#L192-L242) adds an optional vehicle model and uses the existing Hub report lookup for incident type and location. The case link remains available if the report lookup fails.
+
+Deploy both files together in the full Laravel site and rebuild the Tailwind assets. The view is based on [Weixiang’s template](https://github.com/weixiang44/road_safeW2/blob/f41215d/web/resources/views/police/violations/show.blade.php). This update requires no SQL or Hub changes.
+
+</details>
+
 ### Traffic violations list
 
 🟨 [Filter labels](web/resources/views/police/violations/index.blade.php#L5-L28) · Offence, Found during and Outcome default to All. Search stays on the right.
