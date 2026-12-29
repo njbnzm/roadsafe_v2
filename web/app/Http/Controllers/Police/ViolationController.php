@@ -193,13 +193,16 @@ public function show(string $violationId): View
             'person' => $identityId ? $db->table('INVOLVED_PERSON as p')
                 ->join('PERSON_ROLE_LOOKUP as r', 'r.person_role_id', '=', 'p.person_role_id')
                 ->leftJoin('INVOLVED_VEHICLE as car', 'car.vehicle_plate_number_id', '=', 'p.vehicle_plate_number_id')
+                ->leftJoin('VEHICLE_TYPE_LOOKUP as vt', 'vt.vehicle_type_id', '=', 'car.vehicle_type_id')
                 ->where('p.identity_id', $identityId)
                 ->first([
                     'p.identity_id',
                     'p.full_name',
+                    'p.ic_number',
                     'p.contact_info',
                     'p.vehicle_plate_number_id',
                     'car.vehicle_model',
+                    'vt.vehicle_type_name',
                     'r.role_name',
                 ]) : null,
             'case' => $caseId ? $db->table('ACCIDENT_CASE')
