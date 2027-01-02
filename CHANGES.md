@@ -2,6 +2,37 @@
 
 [Enforcement and violations](#enforcement-and-violations) · [Enforcement Planning](#enforcement-planning)
 
+## Synthetic demo data for 2024–2026
+
+| File | 🟥 Old lines removed | 🟩 New lines added |
+|---|---:|---:|
+| [01_users.sql](database/demo_2024_2026/01_users.sql#L1-L1184) | 0 | 1,184 |
+| [01_users_check.sql](database/demo_2024_2026/01_users_check.sql#L1-L172) | 0 | 172 |
+| [01_users_verify.sql](database/demo_2024_2026/01_users_verify.sql#L1-L170) | 0 | 170 |
+| [02_reports.sql](database/demo_2024_2026/02_reports.sql#L1-L3145) | 0 | 3,145 |
+| [02_reports_check.sql](database/demo_2024_2026/02_reports_check.sql#L1-L3) | 0 | 3 |
+| [02_reports_verify.sql](database/demo_2024_2026/02_reports_verify.sql#L1-L3) | 0 | 3 |
+| [03_cases.sql](database/demo_2024_2026/03_cases.sql#L1-L9940) | 0 | 9,940 |
+| [03_cases_check.sql](database/demo_2024_2026/03_cases_check.sql#L1-L365) | 0 | 365 |
+| [03_cases_verify.sql](database/demo_2024_2026/03_cases_verify.sql#L1-L359) | 0 | 359 |
+| [04_inspections.sql](database/demo_2024_2026/04_inspections.sql#L1-L1125) | 0 | 1,125 |
+| [04_inspections_check.sql](database/demo_2024_2026/04_inspections_check.sql#L1-L3) | 0 | 3 |
+| [04_inspections_verify.sql](database/demo_2024_2026/04_inspections_verify.sql#L1-L3) | 0 | 3 |
+| [05_enforcement.sql](database/demo_2024_2026/05_enforcement.sql#L1-L5466) | 0 | 5,466 |
+| [05_enforcement_check.sql](database/demo_2024_2026/05_enforcement_check.sql#L1-L5) | 0 | 5 |
+| [05_enforcement_verify.sql](database/demo_2024_2026/05_enforcement_verify.sql#L1-L4) | 0 | 4 |
+| [06_case_metadata.sql](database/demo_2024_2026/06_case_metadata.sql#L1-L2951) | 0 | 2,951 |
+| [06_case_metadata_check.sql](database/demo_2024_2026/06_case_metadata_check.sql#L1-L2) | 0 | 2 |
+| [06_case_metadata_verify.sql](database/demo_2024_2026/06_case_metadata_verify.sql#L1-L2) | 0 | 2 |
+| [07_violation_metadata.sql](database/demo_2024_2026/07_violation_metadata.sql#L1-L920) | 0 | 920 |
+| [07_violation_metadata_check.sql](database/demo_2024_2026/07_violation_metadata_check.sql#L1-L1) | 0 | 1 |
+| [07_violation_metadata_verify.sql](database/demo_2024_2026/07_violation_metadata_verify.sql#L1-L1) | 0 | 1 |
+| [README.md](database/demo_2024_2026/README.md#L1-L86) | 0 | 86 |
+
+- 🟩 **Added** five database imports, two optional metadata imports, read-only checks and a [team import and recovery guide](database/demo_2024_2026/README.md).
+- 🟨 **Changed** this review to link each new file and its line range. Existing application and schema files are unchanged.
+- 🟥 **Removed** nothing. The imports preserve existing accounts and records.
+
 ## Enforcement and violations
 
 ### Record a violation

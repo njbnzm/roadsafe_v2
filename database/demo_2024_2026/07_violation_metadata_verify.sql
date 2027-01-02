@@ -1,0 +1,1 @@
+SELECT 'VIOLATION_EVIDENCE' AS table_name, COUNT(*) AS total_rows, COUNT(CASE WHEN violation_evidence_id BETWEEN 'VEV5001' AND 'VEV5907' THEN 1 END) AS batch_rows, 907 AS expected_batch FROM VIOLATION_EVIDENCE;
