@@ -100,7 +100,7 @@ class PatrolController extends Controller
             ->get([DB::raw('l.location_description as label'), DB::raw('AVG(r.latitude) as lat'), DB::raw('AVG(r.longitude) as lng'), DB::raw('COUNT(*) as accidents')]), collect());
 
         [$officers, $officersError] = Databases::attempt('users', fn ($db) => $db->table('USERS')
-            ->where('role_id', User::ROLE_POLICE)->where('account_status', 'Active')
+            ->whereIn('role_id', User::POLICE_ROLES)->where('account_status', 'Active')
             ->orderBy('full_name')->pluck('full_name', 'user_id'), collect());
 
         return view('police.patrols.create', [
@@ -144,13 +144,13 @@ class PatrolController extends Controller
         try {
             $valid = DB::connection('users')->table('USERS')
                 ->whereIn('user_id', $crew)
-                ->where('role_id', User::ROLE_POLICE)
+                ->whereIn('role_id', User::POLICE_ROLES)
                 ->where('account_status', 'Active')
                 ->count();
 
             if ($valid !== count($crew)) {
                 return back()->withInput()->withErrors([
-                    'crew' => 'Every crew member must be an active traffic police officer.',
+                    'crew' => 'Every team member must be an active traffic police officer.',
                 ]);
             }
 
@@ -183,7 +183,7 @@ class PatrolController extends Controller
         }
 
         return redirect()->route('police.patrols.show', $activityId)
-            ->with('success', "{$activityId} planned. The crew can see it on their dashboard.");
+            ->with('success', "{$activityId} planned. The team can see it on their dashboard.");
     }
 
     public function show(string $activityId, HubApiService $hub): View
@@ -215,7 +215,7 @@ class PatrolController extends Controller
 
         $names = People::names($crew->pluck('traffic_police_id')->push($activity->assigned_by_traffic_police_id));
         [$available] = Databases::attempt('users', fn ($u) => $u->table('USERS')
-            ->where('role_id', User::ROLE_POLICE)->where('account_status', 'Active')
+            ->whereIn('role_id', User::POLICE_ROLES)->where('account_status', 'Active')
             ->whereNotIn('user_id', $crew->pluck('traffic_police_id'))
             ->orderBy('full_name')->pluck('full_name', 'user_id'), collect());
 
@@ -301,7 +301,7 @@ class PatrolController extends Controller
     try {
         $officer = DB::connection('users')->table('USERS')
             ->where('user_id', $data['traffic_police_id'])
-            ->where('role_id', User::ROLE_POLICE)
+            ->whereIn('role_id', User::POLICE_ROLES)
             ->where('account_status', 'Active')
             ->first(['full_name']);
 
@@ -325,16 +325,16 @@ class PatrolController extends Controller
 
         if (empty($result['returned'])) {
             return back()->withErrors([
-                'traffic_police_id' => 'The officer is already in the crew or the activity no longer exists.',
+                'traffic_police_id' => 'The officer is already in the team or the activity no longer exists.',
             ], 'crew');
         }
     } catch (\Throwable $e) {
         report($e);
 
-        return back()->with('error', 'Adding the officer could not be confirmed. Reload the crew list before retrying.');
+        return back()->with('error', 'Adding the officer could not be confirmed. Reload the team list before retrying.');
     }
 
-    return back()->with('success', "{$officer->full_name} joined the crew as {$data['role']}.");
+    return back()->with('success', "{$officer->full_name} joined the team as {$data['role']}.");
 }
 
     public function removeCrew(Request $request, string $activityId, string $officerId, HubApiService $hub): RedirectResponse {
@@ -356,14 +356,14 @@ class PatrolController extends Controller
 
         return back()->with(
             'error',
-            'Removal could not be confirmed. Reload the crew list before retrying.'
+            'Removal could not be confirmed. Reload the team list before retrying.'
         );
     }
 
     return match ($outcome) {
-        'removed' => back()->with('success', 'Officer removed from the crew.'),
+        'removed' => back()->with('success', 'Officer removed from the team.'),
         'last_officer' => back()->with('error', 'An activity needs at least one officer. Add someone else first.'),
-        'not_found' => back()->with('error', 'That officer is no longer on this crew.'),
+        'not_found' => back()->with('error', 'That officer is no longer on this team.'),
     };
 }
 }

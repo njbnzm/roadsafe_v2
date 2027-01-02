@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Police;
 
 use App\Http\Controllers\Controller;
 use App\Support\Audit;
+use App\Support\CaseProgress;
 use App\Support\Databases;
 use App\Support\Identity;
 // RoadSafe v2 — Resolve the existing helper for person IDs in the separate case database.
@@ -41,7 +42,7 @@ public function index(Request $request, \App\Services\HubApiService $hub): View
     $type = $request->query('type');
     $outcome = in_array($request->query('outcome'), [...self::OUTCOME_TYPES, 'none'], true)
         ? $request->query('outcome') : null;
-    $source = in_array($request->query('source'), ['patrol', 'case'], true)
+    $source = in_array($request->query('source'), ['case', 'patrol', 'roadblock', 'speedtrap'], true)
         ? $request->query('source') : null;
     $search = trim((string) $request->query('q', ''));
 
@@ -77,10 +78,16 @@ public function index(Request $request, \App\Services\HubApiService $hub): View
             );
         }
 
-        if ($source === 'patrol') {
-            $violations = $violations->filter(fn ($v) => ! empty($v->activity_id));
-        } elseif ($source === 'case') {
+        if ($source === 'case') {
             $violations = $violations->filter(fn ($v) => ! empty($v->case_id));
+        } elseif ($source) {
+            $violations = $violations->filter(function ($v) use ($source) {
+                // Older Hub versions only return the "Type, Road" display name.
+                $activityType = $v->activity_type ?? Str::before((string) $v->activity_name, ',');
+
+                return ! empty($v->activity_id)
+                    && strtolower(str_replace(' ', '', $activityType)) === $source;
+            });
         }
 
         if ($search !== '') {
@@ -185,19 +192,37 @@ public function show(string $violationId): View
         ? Databases::attempt('cases', fn ($db) => [
             'person' => $identityId ? $db->table('INVOLVED_PERSON as p')
                 ->join('PERSON_ROLE_LOOKUP as r', 'r.person_role_id', '=', 'p.person_role_id')
+                ->leftJoin('INVOLVED_VEHICLE as car', 'car.vehicle_plate_number_id', '=', 'p.vehicle_plate_number_id')
+                ->leftJoin('VEHICLE_TYPE_LOOKUP as vt', 'vt.vehicle_type_id', '=', 'car.vehicle_type_id')
                 ->where('p.identity_id', $identityId)
                 ->first([
                     'p.identity_id',
                     'p.full_name',
+                    'p.ic_number',
                     'p.contact_info',
                     'p.vehicle_plate_number_id',
+                    'car.vehicle_model',
+                    'vt.vehicle_type_name',
                     'r.role_name',
                 ]) : null,
             'case' => $caseId ? $db->table('ACCIDENT_CASE')
                 ->where('case_id', $caseId)
-                ->first(['case_id', 'case_name']) : null,
+                ->first(['case_id', 'case_name', 'location_id']) : null,
         ])
         : [null, null];
+
+    // Incident context is optional. Keep the case link usable when reports are offline.
+    $incident = null;
+    if ($locationId = $offender['case']->location_id ?? null) {
+        try {
+            $origin = $hub->query('mssql', 'case_origin_report', ['location_id' => $locationId]);
+            $row = $origin['rows'][0] ?? [];
+            $incident = collect([$row['report_type'] ?? null, $row['location_description'] ?? null])
+                ->filter()->implode(' · ');
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
 
     $names = People::names($outcomes->pluck('recorded_by_traffic_police_id'));
 
@@ -214,6 +239,8 @@ public function show(string $violationId): View
         'outcomes',
         'offender',
         'offenderError',
+        'incident',
+        'unavailable',
         'names'
     ));
 }
@@ -253,8 +280,10 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
     }
 
     $plate = strtoupper(preg_replace('/\s+/', ' ', trim((string) $request->input('vehicle_plate'))));
+    $ic = $request->input('ic_number');
     $request->merge([
         'vehicle_plate' => $plate ?: null,
+        'ic_number' => is_string($ic) ? Identity::normaliseIc($ic) : $ic,
         'contact_info' => $request->filled('contact_info')
             ? Identity::normalisePhone($request->input('contact_info'))
             : null,
@@ -280,14 +309,15 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
 
     $data = $request->validateWithBag('violation', $rules + [
         'offender_name' => ['required', 'string', 'min:3', 'max:150', 'regex:'.Identity::NAME_PATTERN],
-        'person_role' => ['required', Rule::in(['Driver', 'Rider', 'Pedestrian'])],
+        'ic_number' => ['bail', 'nullable', 'string', 'size:14', Identity::icRule()],
+        'person_role' => ['required', Rule::in(['Driver', 'Rider', 'Passenger', 'Pedestrian'])],
         'contact_info' => ['nullable', 'string', 'max:'.Identity::PHONE_MAX, 'regex:'.Identity::PHONE_PATTERN],
         'vehicle_plate' => [
-            Rule::requiredIf($request->input('person_role') !== 'Pedestrian'),
+            Rule::requiredIf(in_array($request->input('person_role'), ['Driver', 'Rider'], true)),
             'nullable', 'string', 'max:20', 'regex:/^[A-Z0-9 ]+$/',
         ],
         'vehicle_type_id' => [
-            Rule::requiredIf($newVehicle),
+            Rule::requiredIf($plate !== '' && ($newVehicle || $request->has('vehicle_type_id'))),
             'nullable',
             Rule::exists('cases.VEHICLE_TYPE_LOOKUP', 'vehicle_type_id'),
         ],
@@ -300,11 +330,13 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
     ], [
         'violation_date.after_or_equal' => 'The time must be during the activity, which started '.$startTime->format('j M, g:i a').'.',
         'violation_date.before_or_equal' => 'The time cannot be in the future.',
+        'ic_number.size' => 'Enter the IC number as 12 digits, for example 900101-04-5123.',
         'offender_name.required' => 'Enter the name of the person stopped, as on their IC or licence.',
         'offender_name.regex' => 'The name can only have letters, spaces and . \' @ / -',
         'contact_info.regex' => 'Enter a mobile number of 10 to 15 digits, for example 012-3456789.',
         'vehicle_plate.required' => 'Enter the plate of the vehicle they were driving or riding.',
         'vehicle_plate.regex' => 'Use letters, numbers and spaces only, e.g. MCD 4821.',
+        'vehicle_type_id.required' => 'Choose a vehicle type for this plate.',
         'vehicle_model.required' => 'This plate is new to RoadSafe, so enter the vehicle model.',
     ] + self::RULE_MESSAGES);
 
@@ -328,6 +360,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
             $db->table('INVOLVED_PERSON')->insert([
                 'identity_id' => $id,
                 'full_name' => $data['offender_name'],
+                'ic_number' => $data['ic_number'] ?? null,
                 'contact_info' => $data['contact_info'] ?? null,
                 'description' => 'Stopped during '.Str::lower($activity->activity_type).' '.$activityId,
                 'vehicle_plate_number_id' => $data['vehicle_plate'] ?? null,
@@ -382,7 +415,9 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
     {
         // The case and the person live in the Case database (MySQL); check both before writing to PostgreSQL.
         $cases = DB::connection('cases');
-        abort_unless($cases->table('ACCIDENT_CASE')->where('case_id', $caseId)->exists(), 404);
+        $case = $cases->table('ACCIDENT_CASE')->where('case_id', $caseId)->first();
+        abort_unless($case, 404);
+        abort_if($case->case_status_id === CaseController::CLOSED, 403);
         abort_unless($cases->table('CASE_ASSIGNMENT')->where('case_id', $caseId)->where('officer_id', $request->user()->user_id)
             ->where('assignment_status', 'Active')->exists(), 403, "Case {$caseId} is assigned to other officers.");
 
@@ -422,6 +457,7 @@ public function storeForPatrol(Request $request, string $activityId): RedirectRe
             );
         }
 
+        CaseProgress::afterSave($cases, $caseId);
         Audit::log('Record violation', 'Traffic Enforcement', $violationId, $offenderName);
 
         return redirect()->route('police.violations.show', $violationId)

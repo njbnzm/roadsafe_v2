@@ -1,7 +1,5 @@
 # RoadSafe Melaka • DB5 from start to finish
 
-**Hub and website teammate** — [Use this separate checklist](TEAMMATE.md). Skip the Ubuntu steps.
-
 **Najib** — Follow the numbered steps below. [Review removed, added and changed lines](CHANGES.md).
 
 | Folder | Destination | What to use |

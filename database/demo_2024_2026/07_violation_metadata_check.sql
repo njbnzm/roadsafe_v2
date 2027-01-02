@@ -1,0 +1,1 @@
+SELECT 'VIOLATION_EVIDENCE' AS table_name, COUNT(*) AS current_rows, 20 AS sample_rows, COUNT(CASE WHEN violation_evidence_id BETWEEN 'VEV5001' AND 'VEV5907' THEN 1 END) AS conflicts FROM VIOLATION_EVIDENCE;
